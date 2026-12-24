@@ -81,8 +81,8 @@ struct MenuBarPopoverView: View {
     private var statusHeaderCard: some View {
         let active = controller.effectiveIsActive
         let statusBadgeText: String = controller.isPreviewActive
-            ? (l10n.isChinese ? "预览" : "Preview")
-            : (active ? l10n.statusConnectedTag : (l10n.isChinese ? "待机" : "Standby"))
+            ? l10n.statusBadgePreview
+            : (active ? l10n.statusBadgeActive : l10n.statusBadgeStandby)
 
         return HStack(spacing: 10) {
             ZStack {
@@ -103,6 +103,7 @@ struct MenuBarPopoverView: View {
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.9)
 
                 Text(statusSubtitle)
                     .font(.system(size: 11))
@@ -127,6 +128,7 @@ struct MenuBarPopoverView: View {
                 (active ? palette.primary : Color.secondary).opacity(0.13),
                 in: Capsule()
             )
+            .fixedSize(horizontal: true, vertical: false)
         }
         .padding(10)
         .modifier(ModuleCardModifier(borderColor: active ? palette.primary.opacity(0.24) : Color.primary.opacity(0.08)))
@@ -282,7 +284,7 @@ struct MenuBarPopoverView: View {
                 Spacer()
                 if controller.settings.watchedDevices.isEmpty && !controller.dynamicSwitchDevices.isEmpty {
                     HStack(spacing: 6) {
-                        Text(l10n.isChinese ? "自动追踪" : "Auto")
+                        Text(l10n.autoTrackBadge)
                             .font(.system(size: 10.5, weight: .medium))
                             .foregroundStyle(palette.primary)
                         Button(l10n.pinButton) {
@@ -388,12 +390,19 @@ struct MenuBarPopoverView: View {
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundStyle(checked ? palette.primary : .secondary)
                                     .frame(width: 13)
-                                Text(display.isPrimary ? "\(display.name) · \(l10n.primaryDisplayBadge)" : display.name)
+                                Text(display.name)
                                     .font(.system(size: 11, weight: checked ? .semibold : .medium, design: .rounded))
                                     .foregroundStyle(checked ? .primary : .secondary)
                                     .lineLimit(1)
                                     .truncationMode(.tail)
-                                Spacer(minLength: 0)
+                                Spacer(minLength: 2)
+                                if display.isPrimary {
+                                    Text(l10n.primaryDisplayBadge)
+                                        .font(.system(size: 9.5, weight: .medium))
+                                        .foregroundStyle(checked ? palette.primary : .secondary)
+                                        .layoutPriority(1)
+                                        .fixedSize()
+                                }
                             }
                             .padding(.horizontal, 9)
                             .frame(maxWidth: .infinity)
@@ -456,6 +465,7 @@ struct MenuBarPopoverView: View {
                 .frame(height: 30)
             }
             .buttonStyle(ControlActionButtonStyle(tint: palette.primary, isProminent: true))
+            .help(l10n.previewButton)
 
             Button {
                 controller.toggleSoundMute()
@@ -480,6 +490,7 @@ struct MenuBarPopoverView: View {
                 .frame(height: 30)
             }
             .buttonStyle(ControlActionButtonStyle())
+            .help(l10n.settingsShortButton)
 
             Button {
                 onQuit()

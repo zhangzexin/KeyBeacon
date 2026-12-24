@@ -22,13 +22,19 @@ public struct L10n: Sendable {
     // MARK: - Status
     public var statusActive: String { t("键盘已连接本机", "Keyboard Active") }
     public var statusStandby: String { t("等待键盘切入", "Waiting for Keyboard") }
-    public var statusPreview: String { t("预览模式", "Previewing") }
+    public var statusPreview: String { t("预览模式", "Preview Mode") }
+    public var statusBadgeActive: String { t("在线", "Active") }
+    public var statusBadgeStandby: String { t("待机", "Standby") }
+    public var statusBadgePreview: String { t("预览", "Preview") }
+    public var autoTrackBadge: String { t("自动追踪", "Auto-Tracked") }
+    public var statusTooltipActive: String { t("KeyBeacon — 键盘已连接本机", "KeyBeacon — Keyboard Active") }
+    public var statusTooltipStandby: String { t("KeyBeacon — 等待键盘切入", "KeyBeacon — Standby") }
     public var hudTitleConnected: String { t("键盘已切入", "Keyboard Active") }
     public var hudTitleDisconnected: String { t("键盘已切走", "Keyboard Detached") }
     public var autoDetectActiveHint: String { t("智能识别外接键鼠中", "Auto-detecting external input") }
     public var noDeviceWatched: String { t("暂未匹配到监听设备", "No matching device connected") }
     public var previewDeviceName: String { t("无线键盘", "Wireless Keyboard") }
-    public var popoverDevicesTitle: String { t("监听设备", "Watched Device") }
+    public var popoverDevicesTitle: String { t("监听设备", "Watched Devices") }
     public var autoTrackedHint: String { t("已自动追踪切换设备", "Auto-tracking switched device") }
     public var pinButton: String { t("固定", "Pin") }
     public var allAutoChip: String { t("自动", "Auto") }
@@ -183,7 +189,7 @@ public struct L10n: Sendable {
     // MARK: - About
     public var aboutSubtitle: String {
         t("为多机硬件 USB / KVM 切换器打造的 macOS 键盘焦点指示器",
-          "A native macOS keyboard focus indicator for hardware USB / KVM switches")
+          "A native macOS keyboard focus indicator for hardware USB & KVM switches")
     }
     public var versionPrefix: String { t("版本", "Version") }
     public var licenseLabel: String { t("MIT 开源协议", "MIT License") }

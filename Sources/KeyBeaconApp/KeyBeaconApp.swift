@@ -62,6 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         button.image = image
         button.imagePosition = .imageOnly
+        button.toolTip = controller.effectiveIsActive
+            ? controller.l10n.statusTooltipActive
+            : controller.l10n.statusTooltipStandby
+        settingsWindow?.title = controller.l10n.settingsWindowTitle
     }
 
     private func openSettingsWindow() {
