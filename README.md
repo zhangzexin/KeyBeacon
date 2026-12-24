@@ -71,6 +71,12 @@ Designed to match modern macOS Control Center proportions (`320pt` wide, uniform
 
 Grab the latest **Universal Binary (Apple Silicon + Intel)** built automatically by GitHub Actions:
 
+### Option 1 · Homebrew (Recommended)
+```bash
+brew install --cask --no-quarantine zhangzexin/tap/keybeacon
+```
+
+### Option 2 · Direct Download (DMG / ZIP)
 1. Download **`KeyBeacon-<version>.dmg`** (or **`KeyBeacon-<version>-macOS.zip`**) from **[GitHub Releases](https://github.com/zhangzexin/KeyBeacon/releases/latest)**.
 2. Open the `.dmg` and drag **KeyBeacon.app** into **Applications**.
 3. **First launch (ad-hoc signed build)**: Because KeyBeacon is distributed without a paid Apple Developer notarization certificate, macOS Gatekeeper may show a warning on first launch. Run this once in Terminal (or right-click → **Open** in Finder):

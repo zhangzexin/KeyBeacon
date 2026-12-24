@@ -70,6 +70,12 @@ Metal 加速的**彻底贴边**流光边框（外接显示器 `0pt` 直角严丝
 
 GitHub Actions 会自动构建 **Universal 通用安装包（同时支持 Apple Silicon M 系列与 Intel Mac）**：
 
+### 方式一：Homebrew 一行安装（推荐）
+```bash
+brew install --cask --no-quarantine zhangzexin/tap/keybeacon
+```
+
+### 方式二：手动下载 DMG / ZIP
 1. 前往 **[GitHub Releases](https://github.com/zhangzexin/KeyBeacon/releases/latest)** 下载 **`KeyBeacon-<version>.dmg`**（或 **`KeyBeacon-<version>-macOS.zip`**）。
 2. 打开 `.dmg`，将 **KeyBeacon.app** 拖入「应用程序」目录。
 3. **首次打开提示**：由于开源社区构建采用 ad-hoc 签名（未使用付费苹果公证证书），首次启动若被系统拦截，请在终端执行一次（或在访达中右键点击 App 选择「打开」）：
