@@ -6,7 +6,7 @@ import KeyBeaconCore
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let controller = AppController()
     private var statusItem: NSStatusItem!
-    private let popover = NSPopover()
+    private var panelController: MenuBarPanelController!
     private var settingsWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -17,19 +17,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.toolTip = "KeyBeacon"
         }
 
-        popover.behavior = .transient
-        popover.animates = true
-        popover.contentViewController = NSHostingController(
-            rootView: MenuBarPopoverView(
-                controller: controller,
-                onOpenSettings: { [weak self] in
-                    self?.openSettingsWindow()
-                },
-                onQuit: {
-                    NSApp.terminate(nil)
-                }
-            )
+        let contentView = MenuBarPopoverView(
+            controller: controller,
+            onOpenSettings: { [weak self] in
+                self?.openSettingsWindow()
+            },
+            onQuit: {
+                NSApp.terminate(nil)
+            },
+            onHeightChange: { [weak self] height in
+                self?.panelController.updateHeight(height)
+            }
         )
+        panelController = MenuBarPanelController(rootView: contentView)
 
         controller.onMenuBarUpdate = { [weak self] in
             self?.updateStatusIcon()
@@ -43,17 +43,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        panelController?.close()
         controller.stop()
     }
 
     @objc private func togglePopover(_ sender: AnyObject?) {
         guard let button = statusItem.button else { return }
-        if popover.isShown {
-            popover.performClose(sender)
-        } else {
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
-        }
+        panelController.toggle(relativeTo: button)
     }
 
     private func updateStatusIcon() {
@@ -69,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openSettingsWindow() {
-        popover.performClose(nil)
+        panelController?.close()
 
         if settingsWindow == nil {
             let hosting = NSHostingController(rootView: SettingsView(controller: controller))

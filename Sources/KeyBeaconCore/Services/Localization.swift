@@ -91,6 +91,9 @@ public struct L10n: Sendable {
     public var displayAllShort: String { t("全部", "All") }
     public var displayPrimaryShort: String { t("主屏", "Primary") }
     public var displayActiveShort: String { t("跟随", "Active") }
+    public var displaySelectedShort: String { t("指定", "Select") }
+    public var restoreAutoButton: String { t("恢复自动", "Reset Auto") }
+    public var settingsShortButton: String { t("设置", "Settings") }
     public var customColorTitle: String { t("自定义颜色", "Custom Color") }
 
     public var pillOptionsTitle: String { t("顶部胶囊选项", "Pill Options") }
