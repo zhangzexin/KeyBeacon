@@ -13,6 +13,7 @@ final class IOKitUSBMonitor {
     nonisolated(unsafe) private var terminatedIterator: io_iterator_t = 0
     private var activeDevicesByID: [UInt64: USBDeviceInfo] = [:]
     private var settleRefreshTask: Task<Void, Never>?
+    private var reconcileTask: Task<Void, Never>?
     private var isStarted = false
 
     func start() {
@@ -25,14 +26,14 @@ final class IOKitUSBMonitor {
         self.notificationPort = port
 
         let runLoopSource = IONotificationPortGetRunLoopSource(port).takeUnretainedValue()
-        CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .defaultMode)
+        CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
 
         let selfPtr = Unmanaged.passUnretained(self).toOpaque()
 
         if let matchDict = IOServiceMatching("IOUSBHostDevice") {
             let kr = IOServiceAddMatchingNotification(
                 port,
-                kIOMatchedNotification,
+                kIOFirstMatchNotification,
                 matchDict,
                 Self.matchedCallback,
                 selfPtr,
@@ -58,6 +59,7 @@ final class IOKitUSBMonitor {
         }
 
         emitSnapshot()
+        startReconcileLoop()
     }
 
     func stop() {
@@ -65,6 +67,8 @@ final class IOKitUSBMonitor {
         isStarted = false
         settleRefreshTask?.cancel()
         settleRefreshTask = nil
+        reconcileTask?.cancel()
+        reconcileTask = nil
 
         if matchedIterator != 0 {
             IOObjectRelease(matchedIterator)
@@ -76,16 +80,76 @@ final class IOKitUSBMonitor {
         }
         if let port = notificationPort {
             let source = IONotificationPortGetRunLoopSource(port).takeUnretainedValue()
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .defaultMode)
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
             IONotificationPortDestroy(port)
             notificationPort = nil
         }
     }
 
+    private func startReconcileLoop() {
+        reconcileTask?.cancel()
+        reconcileTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(1500))
+                guard !Task.isCancelled, let self, self.isStarted else { return }
+                let currentIDs = Self.currentRegistryEntryIDs()
+                if currentIDs != Set(self.activeDevicesByID.keys) {
+                    self.reconcileSnapshot()
+                }
+            }
+        }
+    }
+
+    private func reconcileSnapshot() {
+        let fresh = Self.scanAllDevices()
+        let oldIDs = Set(activeDevicesByID.keys)
+        let newIDs = Set(fresh.keys)
+
+        let removedIDs = oldIDs.subtracting(newIDs)
+        let addedIDs = newIDs.subtracting(oldIDs)
+
+        let removedDevices = removedIDs.compactMap { activeDevicesByID[$0] }
+        let addedDevices = addedIDs.compactMap { fresh[$0] }
+
+        activeDevicesByID = fresh
+
+        for device in removedDevices {
+            onDeviceDetached?(device)
+        }
+        for device in addedDevices {
+            onDeviceAttached?(device)
+        }
+        emitSnapshot()
+    }
+
     func refreshSnapshot() {
+        activeDevicesByID = Self.scanAllDevices()
+        emitSnapshot()
+    }
+
+    private static func currentRegistryEntryIDs() -> Set<UInt64> {
         var iter: io_iterator_t = 0
         guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOUSBHostDevice"), &iter) == KERN_SUCCESS else {
-            return
+            return []
+        }
+        defer { IOObjectRelease(iter) }
+
+        var ids = Set<UInt64>()
+        var service = IOIteratorNext(iter)
+        while service != 0 {
+            var entryID: UInt64 = 0
+            IORegistryEntryGetRegistryEntryID(service, &entryID)
+            ids.insert(entryID)
+            IOObjectRelease(service)
+            service = IOIteratorNext(iter)
+        }
+        return ids
+    }
+
+    private static func scanAllDevices() -> [UInt64: USBDeviceInfo] {
+        var iter: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOUSBHostDevice"), &iter) == KERN_SUCCESS else {
+            return [:]
         }
         defer { IOObjectRelease(iter) }
 
@@ -97,8 +161,7 @@ final class IOKitUSBMonitor {
             IOObjectRelease(service)
             service = IOIteratorNext(iter)
         }
-        activeDevicesByID = fresh
-        emitSnapshot()
+        return fresh
     }
 
     deinit {

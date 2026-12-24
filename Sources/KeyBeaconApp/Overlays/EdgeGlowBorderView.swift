@@ -30,7 +30,6 @@ struct EdgeGlowBorderView: View {
                 return 0.62 + wave * 0.38
             }()
             let baseOpacity: Double = {
-                guard isVisible else { return 0 }
                 switch animationStyle {
                 case .staticGlow:
                     return 0.96
@@ -83,7 +82,6 @@ struct EdgeGlowBorderView: View {
             .ignoresSafeArea()
             .drawingGroup()
             .opacity(baseOpacity)
-            .animation(.easeInOut(duration: 0.35), value: isVisible)
         }
         .onChange(of: pulseToken) { _, _ in
             triggerPulse()

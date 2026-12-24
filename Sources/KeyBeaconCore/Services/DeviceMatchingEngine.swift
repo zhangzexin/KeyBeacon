@@ -5,16 +5,16 @@ public enum DeviceMatchingEngine {
         in connected: [USBDeviceInfo],
         rules: [WatchedDeviceRule],
         autoWatchExternalInput: Bool,
-        dynamicSwitchKeys: Set<String> = []
+        dynamicSwitchRules: [WatchedDeviceRule] = []
     ) -> [USBDeviceInfo] {
         let filtered: [USBDeviceInfo]
         if !rules.isEmpty {
             filtered = connected.filter { device in
                 rules.contains { $0.matches(device) }
             }
-        } else if autoWatchExternalInput && !dynamicSwitchKeys.isEmpty {
+        } else if autoWatchExternalInput && !dynamicSwitchRules.isEmpty {
             filtered = connected.filter { device in
-                dynamicSwitchKeys.contains(device.matchKey)
+                dynamicSwitchRules.contains { $0.matches(device) }
             }
         } else if autoWatchExternalInput {
             filtered = connected.filter { device in

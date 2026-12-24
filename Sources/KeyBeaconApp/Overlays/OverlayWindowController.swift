@@ -166,6 +166,7 @@ final class OverlayWindowController {
         attachPillContent(on: screens, settings: settings, deviceName: deviceName)
         for screen in screens {
             if let id = screenID(for: screen), let panel = pillPanels[id] {
+                panel.alphaValue = 1.0
                 panel.orderFrontRegardless()
             }
         }
@@ -251,14 +252,19 @@ final class OverlayWindowController {
         orderOutBorderTask?.cancel()
         if resetAutoHide { borderHideTask?.cancel() }
 
+        presentation.isBorderVisible = true
         attachBorderContent(on: screens, settings: settings)
         for screen in screens {
             if let id = screenID(for: screen), let panel = borderPanels[id] {
                 panel.orderFrontRegardless()
+                NSAnimationContext.runAnimationGroup { ctx in
+                    ctx.duration = 0.22
+                    ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                    panel.animator().alphaValue = 1.0
+                }
             }
         }
 
-        presentation.isBorderVisible = true
         if triggerPulse {
             presentation.pulseToken &+= 1
         }
@@ -276,11 +282,20 @@ final class OverlayWindowController {
     private func hideBorder() {
         borderHideTask?.cancel()
         orderOutBorderTask?.cancel()
-        guard presentation.isBorderVisible else { return }
-        presentation.isBorderVisible = false
+        guard presentation.isBorderVisible || borderPanels.values.contains(where: { $0.isVisible }) else { return }
+
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.25
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            for panel in borderPanels.values where panel.isVisible {
+                panel.animator().alphaValue = 0.0
+            }
+        }
+
         orderOutBorderTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(420))
-            guard !Task.isCancelled, let self, !self.presentation.isBorderVisible else { return }
+            try? await Task.sleep(for: .milliseconds(280))
+            guard !Task.isCancelled, let self else { return }
+            self.presentation.isBorderVisible = false
             self.borderPanels.values.forEach { $0.orderOut(nil) }
         }
     }
@@ -289,8 +304,14 @@ final class OverlayWindowController {
         let palette = ThemePalette.resolve(theme: settings.accentTheme, customHex: settings.customAccentHex)
         for screen in screens {
             guard let id = screenID(for: screen) else { continue }
-            let panel = borderPanels[id] ?? ClickThroughPanel(frame: screen.frame, level: .screenSaver)
-            borderPanels[id] = panel
+            let panel: ClickThroughPanel
+            if let existing = borderPanels[id] {
+                panel = existing
+            } else {
+                panel = ClickThroughPanel(frame: screen.frame, level: .screenSaver)
+                panel.alphaValue = 0.0
+                borderPanels[id] = panel
+            }
             panel.setFrame(screen.frame, display: true)
 
             let screenCornerRadius: CGFloat = screen.safeAreaInsets.top > 0 ? 12 : 0
@@ -302,10 +323,15 @@ final class OverlayWindowController {
                 animationStyle: settings.borderAnimation,
                 cornerRadius: screenCornerRadius
             )
-            let hosting = NSHostingView(rootView: root)
-            hosting.frame = NSRect(origin: .zero, size: screen.frame.size)
-            hosting.autoresizingMask = [.width, .height]
-            panel.contentView = hosting
+            if let hosting = panel.contentView as? NSHostingView<BorderHostContainer> {
+                hosting.rootView = root
+                hosting.frame = NSRect(origin: .zero, size: screen.frame.size)
+            } else {
+                let hosting = NSHostingView(rootView: root)
+                hosting.frame = NSRect(origin: .zero, size: screen.frame.size)
+                hosting.autoresizingMask = [.width, .height]
+                panel.contentView = hosting
+            }
         }
     }
 
@@ -318,6 +344,7 @@ final class OverlayWindowController {
         attachHUDContent(on: screens, settings: settings, deviceName: deviceName, isConnected: isConnected)
         for screen in screens {
             if let id = screenID(for: screen), let panel = hudPanels[id] {
+                panel.alphaValue = 1.0
                 panel.orderFrontRegardless()
             }
         }
@@ -402,6 +429,10 @@ final class OverlayWindowController {
         case .allScreens:
             return allScreens
         case .activeScreen:
+            let mouse = NSEvent.mouseLocation
+            if let mouseScreen = allScreens.first(where: { $0.frame.contains(mouse) }) {
+                return [mouseScreen]
+            }
             return [NSScreen.main ?? primary]
         case .selectedScreens:
             if settings.selectedDisplayIDs.isEmpty {
@@ -413,6 +444,26 @@ final class OverlayWindowController {
                 return selected.contains(id)
             }
             return matched.isEmpty ? [primary] : matched
+        }
+    }
+
+    private var lastActiveScreenID: CGDirectDisplayID?
+
+    func syncActiveScreenIfNeeded() {
+        guard currentSettings.displayScope == .activeScreen, currentIsActive else { return }
+        guard let target = resolvedScreens(settings: currentSettings).first,
+              let newID = screenID(for: target) else {
+            return
+        }
+        if lastActiveScreenID != newID {
+            lastActiveScreenID = newID
+            update(
+                settings: currentSettings,
+                isActive: true,
+                deviceName: currentDeviceName,
+                triggerTransient: false,
+                wasConnected: true
+            )
         }
     }
 

@@ -94,35 +94,37 @@ struct DeviceMatchingEngineTests {
         #expect(receiverKind == .hidReceiver)
     }
 
-    @Test func dynamicSwitchKeysIsolateSwitchedDeviceFromPermanentReceiver() {
-        let cyber = USBDeviceInfo(registryEntryID: 1, vendorID: 0x0000, productID: 0x0000, productName: "CYBER01")
+    @Test func dynamicSwitchRulesIsolateSwitchedDeviceAndHandleDescriptorSettle() {
+        let cyberSparse = USBDeviceInfo(registryEntryID: 1, vendorID: 0x0000, productID: 0x0000, productName: "CYBER01")
+        let cyberFull = USBDeviceInfo(registryEntryID: 1, vendorID: 0x1234, productID: 0x5678, productName: "CYBER01")
         let receiver = USBDeviceInfo(registryEntryID: 2, vendorID: 0x046d, productID: 0xc548, productName: "USB Receiver")
+        let dynamicRule = WatchedDeviceRule(from: cyberSparse)
 
         // After CYBER01 detaches while permanent receiver stays connected
         let afterDetach = DeviceMatchingEngine.matchedDevices(
             in: [receiver],
             rules: [],
             autoWatchExternalInput: true,
-            dynamicSwitchKeys: [cyber.matchKey]
+            dynamicSwitchRules: [dynamicRule]
         )
         #expect(afterDetach.isEmpty)
 
-        // When CYBER01 reconnects
+        // When CYBER01 reconnects with full VID/PID descriptors settled
         let afterAttach = DeviceMatchingEngine.matchedDevices(
-            in: [receiver, cyber],
+            in: [receiver, cyberFull],
             rules: [],
             autoWatchExternalInput: true,
-            dynamicSwitchKeys: [cyber.matchKey]
+            dynamicSwitchRules: [dynamicRule]
         )
         #expect(afterAttach.map(\.productName) == ["CYBER01"])
 
-        // Explicit watchlist overrides dynamicSwitchKeys
+        // Explicit watchlist overrides dynamicSwitchRules
         let rule = WatchedDeviceRule(from: receiver)
         let explicit = DeviceMatchingEngine.matchedDevices(
-            in: [receiver, cyber],
+            in: [receiver, cyberFull],
             rules: [rule],
             autoWatchExternalInput: true,
-            dynamicSwitchKeys: [cyber.matchKey]
+            dynamicSwitchRules: [dynamicRule]
         )
         #expect(explicit.map(\.productName) == ["USB Receiver"])
     }

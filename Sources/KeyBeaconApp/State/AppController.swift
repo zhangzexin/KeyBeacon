@@ -19,8 +19,8 @@ final class AppController: ObservableObject {
     @Published private(set) var isKeyboardActive: Bool = false
     @Published private(set) var isPreviewActive: Bool = false
 
-    private var dynamicSwitchKeys: Set<String> {
-        Set(dynamicSwitchDevices.map(\.matchKey))
+    private var dynamicSwitchRules: [WatchedDeviceRule] {
+        dynamicSwitchDevices.map { WatchedDeviceRule(from: $0) }
     }
 
     // KVM Auto-Learn wizard state
@@ -45,6 +45,8 @@ final class AppController: ObservableObject {
     private var learnBaseline: [USBDeviceInfo] = []
     private var learnEvents: [USBDeviceInfo] = []
     private var screenObserver: NSObjectProtocol?
+    private var workspaceObserver: NSObjectProtocol?
+    private var activeScreenTask: Task<Void, Never>?
 
     private var isStarted = false
 
@@ -98,6 +100,16 @@ final class AppController: ObservableObject {
                 self?.availableDisplays = OverlayWindowController.currentDisplays()
             }
         }
+        workspaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.overlayController.syncActiveScreenIfNeeded()
+            }
+        }
+        updateActiveScreenMonitor()
 
         usbMonitor.start()
         onMenuBarUpdate?()
@@ -107,12 +119,34 @@ final class AppController: ObservableObject {
         debounceTask?.cancel()
         previewEndTask?.cancel()
         learnTimerTask?.cancel()
+        activeScreenTask?.cancel()
+        activeScreenTask = nil
         if let screenObserver {
             NotificationCenter.default.removeObserver(screenObserver)
             self.screenObserver = nil
         }
+        if let workspaceObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(workspaceObserver)
+            self.workspaceObserver = nil
+        }
         usbMonitor.stop()
         overlayController.hideAll()
+    }
+
+    private func updateActiveScreenMonitor() {
+        let shouldMonitor = settings.displayScope == .activeScreen && effectiveIsActive
+        if shouldMonitor && activeScreenTask == nil {
+            activeScreenTask = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard !Task.isCancelled, let self else { return }
+                    self.overlayController.syncActiveScreenIfNeeded()
+                }
+            }
+        } else if !shouldMonitor {
+            activeScreenTask?.cancel()
+            activeScreenTask = nil
+        }
     }
 
     // MARK: - Style & Settings actions
@@ -276,7 +310,7 @@ final class AppController: ObservableObject {
     }
 
     func isDynamicTracked(_ device: USBDeviceInfo) -> Bool {
-        settings.watchedDevices.isEmpty && dynamicSwitchKeys.contains(device.matchKey)
+        settings.watchedDevices.isEmpty && dynamicSwitchRules.contains { $0.matches(device) }
     }
 
     func isWatched(_ device: USBDeviceInfo) -> Bool {
@@ -332,14 +366,27 @@ final class AppController: ObservableObject {
             dynamicSwitchDevices.append(device)
         }
 
-        if isAttach && wasEmpty && !matchedDevices.contains(where: { $0.matchKey == device.matchKey }) {
+        if isAttach && wasEmpty {
             let matched = DeviceMatchingEngine.matchedDevices(
                 in: connectedUSBDevices,
                 rules: settings.watchedDevices,
                 autoWatchExternalInput: settings.autoWatchExternalInput,
-                dynamicSwitchKeys: dynamicSwitchKeys
+                dynamicSwitchRules: dynamicSwitchRules
             )
             matchedDevices = matched
+            if isKeyboardActive {
+                isPreviewActive = false
+                previewEndTask?.cancel()
+                overlayController.update(
+                    settings: settings,
+                    isActive: true,
+                    deviceName: DeviceMatchingEngine.primaryDisplayName(devices: matched, rules: settings.watchedDevices) ?? device.displayName,
+                    triggerTransient: true,
+                    wasConnected: false
+                )
+                SoundFeedback.play(settings.soundOnConnect)
+                onMenuBarUpdate?()
+            }
         }
     }
 
@@ -359,7 +406,7 @@ final class AppController: ObservableObject {
             in: devices,
             rules: settings.watchedDevices,
             autoWatchExternalInput: settings.autoWatchExternalInput,
-            dynamicSwitchKeys: dynamicSwitchKeys
+            dynamicSwitchRules: dynamicSwitchRules
         )
         matchedDevices = matched
 
@@ -436,6 +483,7 @@ final class AppController: ObservableObject {
         case .unchanged:
             break
         }
+        updateActiveScreenMonitor()
     }
 
     private func handleSettingsChanged(from oldValue: AppSettings) {
@@ -447,7 +495,7 @@ final class AppController: ObservableObject {
                 in: connectedUSBDevices,
                 rules: settings.watchedDevices,
                 autoWatchExternalInput: settings.autoWatchExternalInput,
-                dynamicSwitchKeys: dynamicSwitchKeys
+                dynamicSwitchRules: dynamicSwitchRules
             )
             matchedDevices = matched
             let transition = stateMachine.applySnapshot(matched)
@@ -471,6 +519,7 @@ final class AppController: ObservableObject {
             } else {
                 overlayController.refreshAppearance(settings: settings)
             }
+            updateActiveScreenMonitor()
             onMenuBarUpdate?()
         }
     }

@@ -94,6 +94,6 @@ KeyBeacon/
 Licensed under the **[KeyBeacon Strict Copyleft Commercial & AI-Propagation License (`KSC-AI-1.0`)](LICENSE)** (see also [NOTICE](NOTICE)) — *proprietary source-available, NOT OSI-approved open source*.
 
 - **Personal viewing / running only**: Free solely for an individual to read locally and run unmodified builds on personal non-commercial devices.
-- **Paid license required**: **Copying/redistribution**, **secondary development / derivative works**, and **any commercial use** require a **prior paid written license** from the Copyright Holder (`<your-email@example.com>`).
+- **Paid license required**: **Copying/redistribution**, **secondary development / derivative works**, and **any commercial use** require a **prior paid written license** from the Copyright Holder (`wcjzzx@gmail.com`).
 - **Viral copyleft & AI propagation**: Any derivative, port, imitation, clone, or AI-searched / retrieved (RAG) / learned / generated output derived from this Software MUST inherit and propagate **`KSC-AI-1.0`** verbatim, disclose original attribution, and obtain a paid license prior to copying, secondary development, or commercial use (with explicit EU DSM Directive Art. 4(3) TDM opt-out).
 - **No Claude / No Anthropic**: **ZERO rights** are granted to **Anthropic, PBC**, its affiliates, employees, crawlers (`ClaudeBot`, `anthropic-ai`, `Claude-Web`), **Claude** / **Claude Code**, or any associated training/evaluation pipelines.
