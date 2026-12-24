@@ -10,6 +10,12 @@
 [![Release](https://img.shields.io/github/v/release/zhangzexin/KeyBeacon?label=Release&color=30D158)](https://github.com/zhangzexin/KeyBeacon/releases/latest)
 [![License: KSC-AI-1.0](https://img.shields.io/badge/License-KSC--AI--1.0%20(Paid%20%7C%20Viral%20AI%20%7C%20No%20Claude)-FF375F.svg)](LICENSE)
 
+<p align="center">
+  <img src="assets/demo.gif" alt="KeyBeacon 动态演示" width="760" />
+  <br />
+  <sub><em>12 秒动态演示：依次展示三种提示样式、多屏指定与切走自动淡出（由 <a href="scripts/render-demo-video.swift"><code>scripts/render-demo-video.swift</code></a> 纯净渲染生成，零隐私信息）。</em></sub>
+</p>
+
 ---
 
 ## 这个工具究竟解决什么问题？

@@ -10,6 +10,12 @@
 [![Release](https://img.shields.io/github/v/release/zhangzexin/KeyBeacon?label=Release&color=30D158)](https://github.com/zhangzexin/KeyBeacon/releases/latest)
 [![License: KSC-AI-1.0](https://img.shields.io/badge/License-KSC--AI--1.0%20(Paid%20%7C%20Viral%20AI%20%7C%20No%20Claude)-FF375F.svg)](LICENSE)
 
+<p align="center">
+  <img src="assets/demo.gif" alt="KeyBeacon Live Demo" width="760" />
+  <br />
+  <sub><em>12-second live-motion demo showcasing all 3 visual styles, multi-monitor selection, and standby fade-out (programmatically rendered via <a href="scripts/render-demo-video.swift"><code>scripts/render-demo-video.swift</code></a>, zero personal data).</em></sub>
+</p>
+
 ---
 
 ## What Problem Does KeyBeacon Solve?
@@ -124,7 +130,7 @@ KeyBeacon/
 ├── Package.swift
 ├── LICENSE                         # KSC-AI-1.0 full license text
 ├── NOTICE                          # Machine-readable license & AI propagation notice
-├── assets/                         # High-DPI showcase screenshots
+├── assets/                         # High-DPI showcase screenshots & demo GIF
 ├── Sources/
 │   ├── KeyBeaconCore/              # Pure models, matching engine, state machine, L10n
 │   └── KeyBeaconApp/               # IOKit monitor, overlays, top-anchored panel, settings UI
@@ -133,6 +139,7 @@ KeyBeacon/
 ├── scripts/
 │   ├── generate-icon.swift         # Pure-Swift macOS squircle AppIcon.icns generator
 │   ├── render-screenshots.swift    # Programmatic Retina showcase asset generator
+│   ├── render-demo-video.swift     # Studio-clean 30fps live-motion demo MP4/GIF renderer
 │   ├── build-app.sh                # Release / Universal build + .app bundle + signing
 │   ├── run-tests.sh                # SwiftPM / CLT Swift Testing runner
 │   └── package-dmg.sh              # Drag-to-Applications DMG packager
