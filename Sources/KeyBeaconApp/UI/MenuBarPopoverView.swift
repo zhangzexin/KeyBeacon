@@ -116,16 +116,16 @@ struct MenuBarPopoverView: View {
 
             HStack(spacing: 5) {
                 Circle()
-                    .fill(active ? palette.primary : Color.secondary.opacity(0.5))
+                    .fill(active ? Color.white.opacity(0.95) : Color.secondary.opacity(0.5))
                     .frame(width: 6, height: 6)
                 Text(statusBadgeText)
                     .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(active ? palette.primary : .secondary)
+                    .foregroundStyle(active ? Color.white.opacity(0.96) : .secondary)
             }
             .padding(.horizontal, 8)
             .frame(height: 22)
             .background(
-                (active ? palette.primary : Color.secondary).opacity(0.13),
+                active ? palette.primary.opacity(0.84) : Color.secondary.opacity(0.14),
                 in: Capsule()
             )
             .fixedSize(horizontal: true, vertical: false)
@@ -571,6 +571,9 @@ struct MenuBarPopoverView: View {
             }
         }
         for rule in controller.settings.watchedDevices {
+            if result.contains(where: { rule.matches($0) }) {
+                continue
+            }
             let synthetic = USBDeviceInfo(
                 registryEntryID: 0,
                 vendorID: rule.vendorID,
@@ -583,6 +586,11 @@ struct MenuBarPopoverView: View {
             }
         }
         for device in controller.dynamicSwitchDevices {
+            if result.contains(where: {
+                $0.matchKey == device.matchKey || $0.displayName.caseInsensitiveCompare(device.displayName) == .orderedSame
+            }) {
+                continue
+            }
             if seen.insert(device.matchKey).inserted {
                 result.append(device)
             }
