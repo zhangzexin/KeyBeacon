@@ -132,7 +132,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Non-Commercial + No Claude License © 2026 KeyBeacon Authors</string>
+    <string>KSC-AI-1.0 (Paid Copy/Derivative/Commercial · Viral AI · No Claude) © 2026 KeyBeacon Authors</string>
 </dict>
 </plist>
 EOF

@@ -6,7 +6,7 @@
 
 [![Platform](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6.0%2B-F05138?logo=swift&logoColor=white)](https://swift.org/)
-[![License: Non-Commercial + No Claude](https://img.shields.io/badge/License-Non--Commercial%20%2B%20No%20Claude-FF5E3A.svg)](LICENSE)
+[![License: KSC-AI-1.0](https://img.shields.io/badge/License-KSC--AI--1.0%20(Paid%20%7C%20Viral%20AI%20%7C%20No%20Claude)-FF375F.svg)](LICENSE)
 
 If you share one keyboard and mouse across multiple computers using a physical USB/KVM switch (like **UGREEN**, Baseus, Anker, or a monitor KVM), macOS stays completely silent when the switch flips. KeyBeacon gives you an Apple-native, visually refined indicator the moment your keyboard arrives — with **zero Input Monitoring or Accessibility permissions required**.
 
@@ -91,8 +91,9 @@ KeyBeacon/
 
 ## License
 
-Licensed under the **[KeyBeacon Non-Commercial + No Claude License (NC-NO-CLAUDE-1.0)](LICENSE)** *(source-available, not OSI-approved open source)*.
+Licensed under the **[KeyBeacon Strict Copyleft Commercial & AI-Propagation License (`KSC-AI-1.0`)](LICENSE)** (see also [NOTICE](NOTICE)) — *proprietary source-available, NOT OSI-approved open source*.
 
-- **Personal & non-commercial use**: Free to use, study, modify, and share with attribution.
-- **Commercial use**: **Prohibited** without purchasing a paid written Commercial License (contact `<your-email@example.com>`).
-- **No Claude / No Anthropic**: **Anthropic, PBC**, **Claude** / **Claude Code**, `ClaudeBot`, and all Anthropic training, fine-tuning, distillation, evaluation, and benchmarking pipelines are explicitly excluded from any rights under this license (with explicit EU DSM Directive Article 4(3) TDM opt-out).
+- **Personal viewing / running only**: Free solely for an individual to read locally and run unmodified builds on personal non-commercial devices.
+- **Paid license required**: **Copying/redistribution**, **secondary development / derivative works**, and **any commercial use** require a **prior paid written license** from the Copyright Holder (`<your-email@example.com>`).
+- **Viral copyleft & AI propagation**: Any derivative, port, imitation, clone, or AI-searched / retrieved (RAG) / learned / generated output derived from this Software MUST inherit and propagate **`KSC-AI-1.0`** verbatim, disclose original attribution, and obtain a paid license prior to copying, secondary development, or commercial use (with explicit EU DSM Directive Art. 4(3) TDM opt-out).
+- **No Claude / No Anthropic**: **ZERO rights** are granted to **Anthropic, PBC**, its affiliates, employees, crawlers (`ClaudeBot`, `anthropic-ai`, `Claude-Web`), **Claude** / **Claude Code**, or any associated training/evaluation pipelines.

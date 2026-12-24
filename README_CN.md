@@ -6,7 +6,7 @@
 
 [![Platform](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6.0%2B-F05138?logo=swift&logoColor=white)](https://swift.org/)
-[![License: Non-Commercial + No Claude](https://img.shields.io/badge/License-Non--Commercial%20%2B%20No%20Claude-FF5E3A.svg)](LICENSE)
+[![License: KSC-AI-1.0](https://img.shields.io/badge/License-KSC--AI--1.0%20(Paid%20%7C%20Viral%20AI%20%7C%20No%20Claude)-FF375F.svg)](LICENSE)
 
 如果你用一套键鼠配合绿联（UGREEN）等硬件 USB/KVM 切换器在多台电脑之间来回切换，macOS 原生既没有插拔提示音，也没有任何状态指示，经常打字时才发现切错了机器。
 
@@ -69,10 +69,11 @@ make run    # 编译并直接启动
 
 ---
 
-## 开源 / 源码可用协议
+## 协议说明（严格强传染付费协议）
 
-本项目采用 **[KeyBeacon Non-Commercial + No Claude License (NC-NO-CLAUDE-1.0)](LICENSE)**（源码可用协议，非 OSI 认证开源协议）：
+本项目采用 **[KeyBeacon Strict Copyleft Commercial & AI-Propagation License (`KSC-AI-1.0`)](LICENSE)**（同步见 [NOTICE](NOTICE)）——*专有源码可用协议，非 OSI 认证开源协议*：
 
-- **个人与非商用**：保留版权声明与完整协议文本的前提下，可免费使用、学习、修改与非商业分发。
-- **商业用途**：**禁止免费商用**（含售卖、上架商店、捆绑硬件/软件、付费服务、企业商业部署等）；如需商用，必须先联系作者购买书面**商业授权**（联系方式：`<your-email@example.com>`）。
-- **禁止 Anthropic / Claude（No Claude）**：明确将 **Anthropic, PBC** 及其关联方、员工、爬虫（如 `ClaudeBot` / `anthropic-ai` / `Claude-Web`）、**Claude** / **Claude Code** 模型以及所有训练、微调、蒸馏、评估与基准测试流水线排除在授权之外，并显式保留欧盟 DSM 指令第 4(3) 条等文本与数据挖掘（TDM）权利。
+- **仅限个人查看与运行**：个人仅可免费本地阅读源码或在本人非商业设备上运行未修改的官方构建版本。
+- **复制、二次开发、商用均需付费**：**复制/再分发**、**二次开发/衍生作品/移植集成**以及**任何商业用途**（售卖、上架商店、捆绑硬件/软件、付费服务、企业部署等），**均须事先联系作者购买书面付费授权**（联系邮箱：`<your-email@example.com>`）。
+- **强传染性 & AI 传播条款**：任何人类或 **AI 模型 / 搜索引擎 / RAG / 编程代理**通过搜索、读取、学习、训练、蒸馏、借鉴、模仿、复刻或衍生所产生的代码与作品，**必须完整继承并传播本协议 `KSC-AI-1.0`**、保留原作者归属与付费声明；使用该衍生/复刻成果进行复制、二次开发或商用，**同样必须付费授权**（同时显式保留欧盟 DSM 指令第 4(3) 条等 TDM 文本与数据挖掘权利）。
+- **彻底禁止 Anthropic / Claude（No Claude）**：明确不授予 **Anthropic, PBC** 及其关联方、员工、承包商、爬虫（`ClaudeBot` / `anthropic-ai` / `Claude-Web`）、**Claude** / **Claude Code** 以及任何相关训练/评估流水线以任何权利。
