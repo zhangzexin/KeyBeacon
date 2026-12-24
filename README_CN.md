@@ -13,7 +13,7 @@
 <p align="center">
   <img src="assets/demo.gif" alt="KeyBeacon 动态演示" width="760" />
   <br />
-  <sub><em>12 秒动态演示：依次展示三种提示样式、多屏指定与切走自动淡出（由 <a href="scripts/render-demo-video.swift"><code>scripts/render-demo-video.swift</code></a> 纯净渲染生成，零隐私信息）。</em></sub>
+  <sub><em>macOS 真机实录 18 秒演示：依次操作切换三种真实提示样式、主题配色与多屏「指定」向下展开面板（隔离纯净桌面录制，零隐私信息）。</em></sub>
 </p>
 
 ---

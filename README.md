@@ -13,7 +13,7 @@
 <p align="center">
   <img src="assets/demo.gif" alt="KeyBeacon Live Demo" width="760" />
   <br />
-  <sub><em>12-second live-motion demo showcasing all 3 visual styles, multi-monitor selection, and standby fade-out (programmatically rendered via <a href="scripts/render-demo-video.swift"><code>scripts/render-demo-video.swift</code></a>, zero personal data).</em></sub>
+  <sub><em>Real macOS 1080p screen capture showcasing all 3 live visual styles, theme switching, and downward-expanding multi-monitor selection (recorded on an isolated clean desktop, zero personal data).</em></sub>
 </p>
 
 ---
