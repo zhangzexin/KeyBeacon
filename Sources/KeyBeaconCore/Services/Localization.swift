@@ -28,6 +28,10 @@ public struct L10n: Sendable {
     public var autoDetectActiveHint: String { t("智能识别外接键鼠中", "Auto-detecting external input") }
     public var noDeviceWatched: String { t("暂未匹配到监听设备", "No matching device connected") }
     public var previewDeviceName: String { t("无线键盘", "Wireless Keyboard") }
+    public var popoverDevicesTitle: String { t("监听设备", "Watched Device") }
+    public var autoTrackedHint: String { t("已自动追踪切换设备", "Auto-tracking switched device") }
+    public var pinButton: String { t("固定", "Pin") }
+    public var allAutoChip: String { t("自动", "Auto") }
 
     // MARK: - Styles
     public var styleSectionTitle: String { t("提示样式", "Indicator Style") }

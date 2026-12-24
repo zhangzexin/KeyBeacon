@@ -109,7 +109,8 @@ public struct USBDeviceInfo: Sendable, Equatable, Identifiable, Hashable {
         deviceClass: Int,
         hasKeyboardInterface: Bool,
         hasMouseInterface: Bool,
-        hasGenericHIDInterface: Bool
+        hasGenericHIDInterface: Bool,
+        hasMediaOrDataInterface: Bool = false
     ) -> USBDeviceKind {
         let combined = "\(vendorName) \(productName)".lowercased()
 
@@ -124,10 +125,15 @@ public struct USBDeviceInfo: Sendable, Equatable, Identifiable, Hashable {
         let receiverKeywords = [
             "receiver", "unifying", "bolt", "dongle", "lightspeed", "2.4g", "wireless"
         ]
+        let mediaOrDataKeywords = [
+            "video", "audio", "camera", "webcam", "capture", "gamer", "lan",
+            "ethernet", "adapter", "iphone", "ipad", "android", "disk", "ssd", "storage"
+        ]
 
         let isKeyboardByName = keyboardKeywords.contains { combined.contains($0) }
         let isMouseByName = mouseKeywords.contains { combined.contains($0) }
         let isReceiverByName = receiverKeywords.contains { combined.contains($0) }
+        let isMediaByName = mediaOrDataKeywords.contains { combined.contains($0) }
 
         if (deviceClass == 9 || combined.contains("hub")) && !isKeyboardByName && !isMouseByName && !hasKeyboardInterface && !hasMouseInterface {
             return .hub
@@ -138,7 +144,7 @@ public struct USBDeviceInfo: Sendable, Equatable, Identifiable, Hashable {
         if hasMouseInterface || isMouseByName {
             return .mouse
         }
-        if hasGenericHIDInterface || isReceiverByName {
+        if isReceiverByName || (hasGenericHIDInterface && !hasMediaOrDataInterface && !isMediaByName) {
             return .hidReceiver
         }
         return .other

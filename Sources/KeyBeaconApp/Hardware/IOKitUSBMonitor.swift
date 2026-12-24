@@ -12,6 +12,7 @@ final class IOKitUSBMonitor {
     nonisolated(unsafe) private var matchedIterator: io_iterator_t = 0
     nonisolated(unsafe) private var terminatedIterator: io_iterator_t = 0
     private var activeDevicesByID: [UInt64: USBDeviceInfo] = [:]
+    private var settleRefreshTask: Task<Void, Never>?
     private var isStarted = false
 
     func start() {
@@ -62,6 +63,8 @@ final class IOKitUSBMonitor {
     func stop() {
         guard isStarted else { return }
         isStarted = false
+        settleRefreshTask?.cancel()
+        settleRefreshTask = nil
 
         if matchedIterator != 0 {
             IOObjectRelease(matchedIterator)
@@ -121,6 +124,12 @@ final class IOKitUSBMonitor {
         }
         if changed && !isInitial {
             emitSnapshot()
+            settleRefreshTask?.cancel()
+            settleRefreshTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled, let self, self.isStarted else { return }
+                self.refreshSnapshot()
+            }
         }
     }
 
@@ -141,6 +150,12 @@ final class IOKitUSBMonitor {
         }
         if changed && !isInitial {
             emitSnapshot()
+            settleRefreshTask?.cancel()
+            settleRefreshTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard !Task.isCancelled, let self, self.isStarted else { return }
+                self.refreshSnapshot()
+            }
         }
     }
 
@@ -198,7 +213,8 @@ final class IOKitUSBMonitor {
             deviceClass: deviceClass,
             hasKeyboardInterface: interfaceFlags.hasKeyboard,
             hasMouseInterface: interfaceFlags.hasMouse,
-            hasGenericHIDInterface: interfaceFlags.hasGenericHID
+            hasGenericHIDInterface: interfaceFlags.hasGenericHID,
+            hasMediaOrDataInterface: interfaceFlags.hasMediaOrData
         )
 
         return USBDeviceInfo(
@@ -217,7 +233,10 @@ final class IOKitUSBMonitor {
         var hasKeyboard = false
         var hasMouse = false
         var hasGenericHID = false
+        var hasMediaOrData = false
     }
+
+    private static let mediaOrDataInterfaceClasses: Set<Int> = [1, 2, 6, 8, 10, 14]
 
     private static func inspectChildHIDInterfaces(service: io_registry_entry_t, depth: Int) -> InterfaceFlags {
         guard depth < 2 else { return InterfaceFlags() }
@@ -242,6 +261,8 @@ final class IOKitUSBMonitor {
                     } else if interfaceProtocol == 2 {
                         flags.hasMouse = true
                     }
+                } else if mediaOrDataInterfaceClasses.contains(interfaceClass) {
+                    flags.hasMediaOrData = true
                 }
             }
             if depth + 1 < 2 && IOObjectConformsTo(child, "IOUSBHostDevice") == 0 {
@@ -249,6 +270,7 @@ final class IOKitUSBMonitor {
                 flags.hasKeyboard = flags.hasKeyboard || nested.hasKeyboard
                 flags.hasMouse = flags.hasMouse || nested.hasMouse
                 flags.hasGenericHID = flags.hasGenericHID || nested.hasGenericHID
+                flags.hasMediaOrData = flags.hasMediaOrData || nested.hasMediaOrData
             }
             IOObjectRelease(child)
             child = IOIteratorNext(childIter)

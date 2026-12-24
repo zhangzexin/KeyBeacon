@@ -69,4 +69,61 @@ struct DeviceMatchingEngineTests {
         )
         #expect(detected.map(\.productName) == ["Keychron Q1", "USB Receiver"])
     }
+
+    @Test func captureCardWithGenericHIDIsNotReceiver() {
+        let captureKind = USBDeviceInfo.classify(
+            productName: "Live Gamer Ultra-Video",
+            vendorName: "AVerMedia",
+            deviceClass: 0,
+            hasKeyboardInterface: false,
+            hasMouseInterface: false,
+            hasGenericHIDInterface: true,
+            hasMediaOrDataInterface: true
+        )
+        #expect(captureKind == .other)
+
+        let receiverKind = USBDeviceInfo.classify(
+            productName: "USB Receiver",
+            vendorName: "Logitech",
+            deviceClass: 0,
+            hasKeyboardInterface: false,
+            hasMouseInterface: false,
+            hasGenericHIDInterface: true,
+            hasMediaOrDataInterface: false
+        )
+        #expect(receiverKind == .hidReceiver)
+    }
+
+    @Test func dynamicSwitchKeysIsolateSwitchedDeviceFromPermanentReceiver() {
+        let cyber = USBDeviceInfo(registryEntryID: 1, vendorID: 0x0000, productID: 0x0000, productName: "CYBER01")
+        let receiver = USBDeviceInfo(registryEntryID: 2, vendorID: 0x046d, productID: 0xc548, productName: "USB Receiver")
+
+        // After CYBER01 detaches while permanent receiver stays connected
+        let afterDetach = DeviceMatchingEngine.matchedDevices(
+            in: [receiver],
+            rules: [],
+            autoWatchExternalInput: true,
+            dynamicSwitchKeys: [cyber.matchKey]
+        )
+        #expect(afterDetach.isEmpty)
+
+        // When CYBER01 reconnects
+        let afterAttach = DeviceMatchingEngine.matchedDevices(
+            in: [receiver, cyber],
+            rules: [],
+            autoWatchExternalInput: true,
+            dynamicSwitchKeys: [cyber.matchKey]
+        )
+        #expect(afterAttach.map(\.productName) == ["CYBER01"])
+
+        // Explicit watchlist overrides dynamicSwitchKeys
+        let rule = WatchedDeviceRule(from: receiver)
+        let explicit = DeviceMatchingEngine.matchedDevices(
+            in: [receiver, cyber],
+            rules: [rule],
+            autoWatchExternalInput: true,
+            dynamicSwitchKeys: [cyber.matchKey]
+        )
+        #expect(explicit.map(\.productName) == ["USB Receiver"])
+    }
 }

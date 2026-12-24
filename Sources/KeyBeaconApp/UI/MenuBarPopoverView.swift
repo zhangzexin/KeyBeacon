@@ -16,6 +16,8 @@ struct MenuBarPopoverView: View {
         VStack(alignment: .leading, spacing: 14) {
             statusHeroCard
 
+            deviceChipsSection
+
             styleSection
 
             themeSection
@@ -94,6 +96,118 @@ struct MenuBarPopoverView: View {
             return l10n.autoDetectActiveHint
         }
         return l10n.noDeviceWatched
+    }
+
+    // MARK: - Device Chips Strip
+    @ViewBuilder
+    private var deviceChipsSection: some View {
+        let chipDevices = popoverChipDevices
+        if !chipDevices.isEmpty {
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(spacing: 6) {
+                    Text(l10n.popoverDevicesTitle)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if controller.settings.watchedDevices.isEmpty && !controller.dynamicSwitchDevices.isEmpty {
+                        HStack(spacing: 5) {
+                            Text(l10n.autoTrackedHint)
+                                .font(.system(size: 10.5))
+                                .foregroundStyle(palette.primary)
+                            Button(l10n.pinButton) {
+                                controller.pinDynamicDevices()
+                            }
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(palette.primary, in: Capsule())
+                        }
+                    } else if !controller.settings.watchedDevices.isEmpty {
+                        Button(l10n.allAutoChip) {
+                            controller.clearWatchlist()
+                        }
+                        .font(.system(size: 10.5, weight: .medium))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                    }
+                }
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(chipDevices, id: \.matchKey) { device in
+                            let pinned = controller.isWatched(device)
+                            let autoTracked = controller.isDynamicTracked(device)
+                            let online = controller.connectedUSBDevices.contains { $0.matchKey == device.matchKey }
+                            let highlighted = pinned || autoTracked
+
+                            Button {
+                                controller.toggleRule(for: device)
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: pinned ? "checkmark.circle.fill" : device.kind.sfSymbolName)
+                                        .font(.system(size: 10.5, weight: .semibold))
+                                        .foregroundStyle(highlighted ? palette.primary : .secondary)
+                                    Text(device.displayName)
+                                        .font(.system(size: 11, weight: highlighted ? .semibold : .medium, design: .rounded))
+                                        .foregroundStyle(highlighted ? .primary : .secondary)
+                                        .lineLimit(1)
+                                    if !online {
+                                        Circle()
+                                            .fill(Color.secondary.opacity(0.45))
+                                            .frame(width: 5, height: 5)
+                                    }
+                                }
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .background(
+                                    highlighted ? palette.primary.opacity(0.14) : Color.primary.opacity(0.05),
+                                    in: Capsule()
+                                )
+                                .overlay(
+                                    Capsule()
+                                        .strokeBorder(
+                                            highlighted ? palette.primary.opacity(0.55) : Color.primary.opacity(0.10),
+                                            lineWidth: highlighted ? 1.0 : 0.6
+                                        )
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var popoverChipDevices: [USBDeviceInfo] {
+        var result: [USBDeviceInfo] = []
+        var seen = Set<String>()
+
+        for device in controller.connectedUSBDevices where !device.isLikelyBuiltInApple && device.kind.isInputPeripheral {
+            if seen.insert(device.matchKey).inserted {
+                result.append(device)
+            }
+        }
+        for rule in controller.settings.watchedDevices {
+            let synthetic = USBDeviceInfo(
+                registryEntryID: 0,
+                vendorID: rule.vendorID,
+                productID: rule.productID,
+                productName: rule.productName,
+                kind: rule.kind
+            )
+            if seen.insert(rule.id).inserted {
+                result.append(synthetic)
+            }
+        }
+        for device in controller.dynamicSwitchDevices {
+            if seen.insert(device.matchKey).inserted {
+                result.append(device)
+            }
+        }
+        return DeviceMatchingEngine.sortDevices(result)
     }
 
     // MARK: - Style Picker

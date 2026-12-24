@@ -14,8 +14,13 @@ final class AppController: ObservableObject {
 
     @Published private(set) var connectedUSBDevices: [USBDeviceInfo] = []
     @Published private(set) var matchedDevices: [USBDeviceInfo] = []
+    @Published private(set) var dynamicSwitchDevices: [USBDeviceInfo] = []
     @Published private(set) var isKeyboardActive: Bool = false
     @Published private(set) var isPreviewActive: Bool = false
+
+    private var dynamicSwitchKeys: Set<String> {
+        Set(dynamicSwitchDevices.map(\.matchKey))
+    }
 
     // KVM Auto-Learn wizard state
     @Published private(set) var isLearningKVM: Bool = false
@@ -73,9 +78,11 @@ final class AppController: ObservableObject {
             self?.handleUSBSnapshot(devices)
         }
         usbMonitor.onDeviceAttached = { [weak self] device in
+            self?.handleDynamicSwitchEvent(device, isAttach: true)
             self?.recordLearnEvent(device)
         }
         usbMonitor.onDeviceDetached = { [weak self] device in
+            self?.handleDynamicSwitchEvent(device, isAttach: false)
             self?.recordLearnEvent(device)
         }
 
@@ -192,6 +199,7 @@ final class AppController: ObservableObject {
     }
 
     func toggleRule(for device: USBDeviceInfo) {
+        dynamicSwitchDevices = []
         var updated = settings
         if let idx = updated.watchedDevices.firstIndex(where: { $0.matches(device) || $0.id == device.matchKey }) {
             updated.watchedDevices.remove(at: idx)
@@ -208,9 +216,23 @@ final class AppController: ObservableObject {
     }
 
     func clearWatchlist() {
+        dynamicSwitchDevices = []
         var updated = settings
         updated.watchedDevices = []
         settings = updated
+    }
+
+    func pinDynamicDevices() {
+        guard !dynamicSwitchDevices.isEmpty else { return }
+        let rules = dynamicSwitchDevices.map { WatchedDeviceRule(from: $0) }
+        dynamicSwitchDevices = []
+        var updated = settings
+        updated.watchedDevices = rules
+        settings = updated
+    }
+
+    func isDynamicTracked(_ device: USBDeviceInfo) -> Bool {
+        settings.watchedDevices.isEmpty && dynamicSwitchKeys.contains(device.matchKey)
     }
 
     func isWatched(_ device: USBDeviceInfo) -> Bool {
@@ -244,11 +266,37 @@ final class AppController: ObservableObject {
 
     func applyLearnedDevices() {
         guard !learnedCandidates.isEmpty else { return }
+        dynamicSwitchDevices = []
         var updated = settings
         updated.watchedDevices = learnedCandidates.map { WatchedDeviceRule(from: $0) }
         settings = updated
         stopLearningKVM()
         triggerPreview()
+    }
+
+    private func handleDynamicSwitchEvent(_ device: USBDeviceInfo, isAttach: Bool) {
+        guard stateMachine.hasInitialized,
+              settings.watchedDevices.isEmpty,
+              settings.autoWatchExternalInput,
+              !device.isLikelyBuiltInApple,
+              device.kind.isInputPeripheral else {
+            return
+        }
+
+        let wasEmpty = dynamicSwitchDevices.isEmpty
+        if !dynamicSwitchDevices.contains(where: { $0.matchKey == device.matchKey }) {
+            dynamicSwitchDevices.append(device)
+        }
+
+        if isAttach && wasEmpty && !matchedDevices.contains(where: { $0.matchKey == device.matchKey }) {
+            let matched = DeviceMatchingEngine.matchedDevices(
+                in: connectedUSBDevices,
+                rules: settings.watchedDevices,
+                autoWatchExternalInput: settings.autoWatchExternalInput,
+                dynamicSwitchKeys: dynamicSwitchKeys
+            )
+            matchedDevices = matched
+        }
     }
 
     private func recordLearnEvent(_ device: USBDeviceInfo) {
@@ -266,7 +314,8 @@ final class AppController: ObservableObject {
         let matched = DeviceMatchingEngine.matchedDevices(
             in: devices,
             rules: settings.watchedDevices,
-            autoWatchExternalInput: settings.autoWatchExternalInput
+            autoWatchExternalInput: settings.autoWatchExternalInput,
+            dynamicSwitchKeys: dynamicSwitchKeys
         )
         matchedDevices = matched
 
@@ -353,7 +402,8 @@ final class AppController: ObservableObject {
             let matched = DeviceMatchingEngine.matchedDevices(
                 in: connectedUSBDevices,
                 rules: settings.watchedDevices,
-                autoWatchExternalInput: settings.autoWatchExternalInput
+                autoWatchExternalInput: settings.autoWatchExternalInput,
+                dynamicSwitchKeys: dynamicSwitchKeys
             )
             matchedDevices = matched
             let transition = stateMachine.applySnapshot(matched)
