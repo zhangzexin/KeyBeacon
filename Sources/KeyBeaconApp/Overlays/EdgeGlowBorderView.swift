@@ -54,26 +54,28 @@ struct EdgeGlowBorderView: View {
             )
 
             ZStack {
-                // 1. Wide diffused prism halo
-                frameShape
-                    .stroke(prismGradient, lineWidth: CGFloat(20 + glowIntensity * 46))
-                    .blur(radius: CGFloat(10 + glowIntensity * 14))
-                    .opacity((palette.isAurora ? 0.88 : 0.68) * glowIntensity)
+                if glowIntensity > 0.01 {
+                    // 1. Tight diffused prism halo
+                    frameShape
+                        .stroke(prismGradient, lineWidth: CGFloat(4.0 + thickness * 1.4 + glowIntensity * 8.0))
+                        .blur(radius: CGFloat(2.5 + glowIntensity * 4.5))
+                        .opacity((palette.isAurora ? 0.80 : 0.60) * glowIntensity)
 
-                // 2. Tight neon bloom
-                frameShape
-                    .stroke(bloomGradient, lineWidth: CGFloat(max(thickness * 3.0, 9.0)))
-                    .blur(radius: 4.5)
-                    .opacity(0.92 * glowIntensity)
+                    // 2. Crisp neon core glow
+                    frameShape
+                        .stroke(bloomGradient, lineWidth: CGFloat(max(thickness * 1.8, 4.5)))
+                        .blur(radius: 2.0)
+                        .opacity(0.90 * glowIntensity)
+                }
 
-                // 3. Flush 0pt razor-sharp luminous rim + inner white specular sheen
+                // 3. Flush 0pt razor-sharp prismatic rim + inner white specular hairline
                 frameShape
                     .strokeBorder(prismGradient, lineWidth: thickness)
 
                 frameShape
                     .strokeBorder(
-                        Color.white.opacity((palette.isAurora ? 0.50 : 0.34) * glowIntensity),
-                        lineWidth: max(0.8, thickness * 0.22)
+                        Color.white.opacity((palette.isAurora ? 0.45 : 0.30) * max(0.35, glowIntensity)),
+                        lineWidth: max(0.6, thickness * 0.20)
                     )
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

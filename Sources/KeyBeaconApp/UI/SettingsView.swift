@@ -148,14 +148,14 @@ struct SettingsView: View {
                 Section(l10n.borderOptionsTitle) {
                     HStack {
                         Text(l10n.borderThicknessTitle)
-                        Slider(value: settingsBinding(\.borderThickness), in: 2.0...12.0, step: 0.5)
+                        Slider(value: settingsBinding(\.borderThickness), in: 1.5...8.0, step: 0.5)
                         Text(String(format: "%.1fpt", controller.settings.borderThickness))
                             .monospacedDigit()
                             .frame(width: 48, alignment: .trailing)
                     }
                     HStack {
                         Text(l10n.borderGlowIntensityTitle)
-                        Slider(value: settingsBinding(\.borderGlowIntensity), in: 0.2...1.0, step: 0.05)
+                        Slider(value: settingsBinding(\.borderGlowIntensity), in: 0.0...1.0, step: 0.05)
                         Text("\(Int(round(controller.settings.borderGlowIntensity * 100)))%")
                             .monospacedDigit()
                             .frame(width: 42, alignment: .trailing)
