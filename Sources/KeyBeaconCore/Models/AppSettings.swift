@@ -29,6 +29,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
 
     // General presentation
     public var displayScope: DisplayScope = .mainOnly
+    public var selectedDisplayIDs: [UInt32] = []
     public var accentTheme: AccentTheme = .emerald
     public var customAccentHex: String = "#30D158"
     public var machineLabel: String
@@ -63,6 +64,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
         hudDuration: Double = 1.8,
         hudShowOnDisconnect: Bool = false,
         displayScope: DisplayScope = .mainOnly,
+        selectedDisplayIDs: [UInt32] = [],
         accentTheme: AccentTheme = .emerald,
         customAccentHex: String = "#30D158",
         machineLabel: String = AppSettings.defaultMachineLabel(),
@@ -90,6 +92,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
         self.hudDuration = hudDuration
         self.hudShowOnDisconnect = hudShowOnDisconnect
         self.displayScope = displayScope
+        self.selectedDisplayIDs = selectedDisplayIDs
         self.accentTheme = accentTheme
         self.customAccentHex = customAccentHex
         self.machineLabel = machineLabel
@@ -98,6 +101,38 @@ public struct AppSettings: Codable, Sendable, Equatable {
         self.autoWatchExternalInput = autoWatchExternalInput
         self.watchedDevices = watchedDevices
         self.language = language
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = AppSettings()
+        self.primaryStyle = try c.decodeIfPresent(PrimaryStyle.self, forKey: .primaryStyle) ?? d.primaryStyle
+        self.showPill = try c.decodeIfPresent(Bool.self, forKey: .showPill) ?? d.showPill
+        self.showBorder = try c.decodeIfPresent(Bool.self, forKey: .showBorder) ?? d.showBorder
+        self.showCenterHUD = try c.decodeIfPresent(Bool.self, forKey: .showCenterHUD) ?? d.showCenterHUD
+        self.highlightMenuBar = try c.decodeIfPresent(Bool.self, forKey: .highlightMenuBar) ?? d.highlightMenuBar
+        self.pillPersistent = try c.decodeIfPresent(Bool.self, forKey: .pillPersistent) ?? d.pillPersistent
+        self.pillAutoHideSeconds = try c.decodeIfPresent(Double.self, forKey: .pillAutoHideSeconds) ?? d.pillAutoHideSeconds
+        self.pillPosition = try c.decodeIfPresent(PillPosition.self, forKey: .pillPosition) ?? d.pillPosition
+        self.pillShowDeviceName = try c.decodeIfPresent(Bool.self, forKey: .pillShowDeviceName) ?? d.pillShowDeviceName
+        self.pillCompact = try c.decodeIfPresent(Bool.self, forKey: .pillCompact) ?? d.pillCompact
+        self.borderThickness = try c.decodeIfPresent(Double.self, forKey: .borderThickness) ?? d.borderThickness
+        self.borderGlowIntensity = try c.decodeIfPresent(Double.self, forKey: .borderGlowIntensity) ?? d.borderGlowIntensity
+        self.borderAnimation = try c.decodeIfPresent(BorderAnimationStyle.self, forKey: .borderAnimation) ?? d.borderAnimation
+        self.borderPersistent = try c.decodeIfPresent(Bool.self, forKey: .borderPersistent) ?? d.borderPersistent
+        self.borderAutoHideSeconds = try c.decodeIfPresent(Double.self, forKey: .borderAutoHideSeconds) ?? d.borderAutoHideSeconds
+        self.hudDuration = try c.decodeIfPresent(Double.self, forKey: .hudDuration) ?? d.hudDuration
+        self.hudShowOnDisconnect = try c.decodeIfPresent(Bool.self, forKey: .hudShowOnDisconnect) ?? d.hudShowOnDisconnect
+        self.displayScope = try c.decodeIfPresent(DisplayScope.self, forKey: .displayScope) ?? d.displayScope
+        self.selectedDisplayIDs = try c.decodeIfPresent([UInt32].self, forKey: .selectedDisplayIDs) ?? d.selectedDisplayIDs
+        self.accentTheme = try c.decodeIfPresent(AccentTheme.self, forKey: .accentTheme) ?? d.accentTheme
+        self.customAccentHex = try c.decodeIfPresent(String.self, forKey: .customAccentHex) ?? d.customAccentHex
+        self.machineLabel = try c.decodeIfPresent(String.self, forKey: .machineLabel) ?? d.machineLabel
+        self.soundOnConnect = try c.decodeIfPresent(SwitchSound.self, forKey: .soundOnConnect) ?? d.soundOnConnect
+        self.soundOnDisconnect = try c.decodeIfPresent(SwitchSound.self, forKey: .soundOnDisconnect) ?? d.soundOnDisconnect
+        self.autoWatchExternalInput = try c.decodeIfPresent(Bool.self, forKey: .autoWatchExternalInput) ?? d.autoWatchExternalInput
+        self.watchedDevices = try c.decodeIfPresent([WatchedDeviceRule].self, forKey: .watchedDevices) ?? d.watchedDevices
+        self.language = try c.decodeIfPresent(AppLanguage.self, forKey: .language) ?? d.language
     }
 
     public mutating func applyPreset(_ style: PrimaryStyle) {

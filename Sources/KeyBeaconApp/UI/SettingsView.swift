@@ -116,9 +116,49 @@ struct SettingsView: View {
 
                 TextField(l10n.machineLabelTitle, text: settingsBinding(\.machineLabel), prompt: Text(l10n.machineLabelPlaceholder))
 
-                Picker(l10n.displayScopeTitle, selection: settingsBinding(\.displayScope)) {
-                    Text(l10n.displayMainOnly).tag(DisplayScope.mainOnly)
+                Picker(l10n.displayScopeTitle, selection: Binding(
+                    get: { controller.settings.displayScope },
+                    set: { controller.selectDisplayScope($0) }
+                )) {
+                    Text(l10n.displayPrimary).tag(DisplayScope.mainOnly)
                     Text(l10n.displayAllScreens).tag(DisplayScope.allScreens)
+                    Text(l10n.displayActiveScreen).tag(DisplayScope.activeScreen)
+                    Text(l10n.displaySelectedScreens).tag(DisplayScope.selectedScreens)
+                }
+
+                if controller.settings.displayScope == .selectedScreens {
+                    ForEach(controller.availableDisplays) { display in
+                        let checked = controller.settings.selectedDisplayIDs.contains(display.id)
+                        HStack(spacing: 10) {
+                            Image(systemName: checked ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 14))
+                                .foregroundStyle(checked ? palette.primary : .secondary)
+                            Image(systemName: "display")
+                                .foregroundStyle(checked ? palette.primary : .secondary)
+                            VStack(alignment: .leading, spacing: 1) {
+                                HStack(spacing: 6) {
+                                    Text(display.name)
+                                        .font(.system(size: 12.5, weight: .medium))
+                                    if display.isPrimary {
+                                        Text(l10n.primaryDisplayBadge)
+                                            .font(.system(size: 10, weight: .medium))
+                                            .foregroundStyle(palette.primary)
+                                            .padding(.horizontal, 5)
+                                            .padding(.vertical, 1)
+                                            .background(palette.primary.opacity(0.12), in: Capsule())
+                                    }
+                                }
+                                Text(display.resolutionText)
+                                    .font(.system(size: 10.5, design: .monospaced))
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            controller.toggleSelectedDisplay(display.id)
+                        }
+                    }
                 }
             }
 

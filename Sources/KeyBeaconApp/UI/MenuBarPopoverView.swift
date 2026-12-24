@@ -18,6 +18,8 @@ struct MenuBarPopoverView: View {
 
             deviceChipsSection
 
+            displayChipsSection
+
             styleSection
 
             themeSection
@@ -208,6 +210,101 @@ struct MenuBarPopoverView: View {
             }
         }
         return DeviceMatchingEngine.sortDevices(result)
+    }
+
+    // MARK: - Display Chips Strip (Multi-Monitor)
+    @ViewBuilder
+    private var displayChipsSection: some View {
+        if controller.availableDisplays.count > 1 {
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(spacing: 6) {
+                    Text(l10n.popoverDisplayTitle)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    HStack(spacing: 4) {
+                        displayScopeQuickButton(.allScreens, title: l10n.displayAllShort)
+                        displayScopeQuickButton(.mainOnly, title: l10n.displayPrimaryShort)
+                        displayScopeQuickButton(.activeScreen, title: l10n.displayActiveShort)
+                    }
+                }
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(controller.availableDisplays) { display in
+                            let selected = isDisplayCurrentlyTargeted(display)
+                            let isPinnedSpecific = controller.settings.displayScope == .selectedScreens
+                                && controller.settings.selectedDisplayIDs.contains(display.id)
+
+                            Button {
+                                controller.toggleSelectedDisplay(display.id)
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: isPinnedSpecific ? "checkmark.circle.fill" : "display")
+                                        .font(.system(size: 10.5, weight: .semibold))
+                                        .foregroundStyle(selected ? palette.primary : .secondary)
+                                    Text(display.name)
+                                        .font(.system(size: 11, weight: selected ? .semibold : .medium, design: .rounded))
+                                        .foregroundStyle(selected ? .primary : .secondary)
+                                        .lineLimit(1)
+                                    if display.isPrimary {
+                                        Text(l10n.primaryDisplayBadge)
+                                            .font(.system(size: 9.5, weight: .medium))
+                                            .foregroundStyle(selected ? palette.primary : .secondary)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 1)
+                                            .background(Color.primary.opacity(0.08), in: Capsule())
+                                    }
+                                }
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .background(
+                                    selected ? palette.primary.opacity(0.14) : Color.primary.opacity(0.05),
+                                    in: Capsule()
+                                )
+                                .overlay(
+                                    Capsule()
+                                        .strokeBorder(
+                                            selected ? palette.primary.opacity(0.55) : Color.primary.opacity(0.10),
+                                            lineWidth: selected ? 1.0 : 0.6
+                                        )
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func displayScopeQuickButton(_ scope: DisplayScope, title: String) -> some View {
+        let active = controller.settings.displayScope == scope
+        return Button(title) {
+            controller.selectDisplayScope(scope)
+        }
+        .font(.system(size: 10.5, weight: active ? .semibold : .medium))
+        .buttonStyle(.plain)
+        .foregroundStyle(active ? .white : .secondary)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .background(
+            active ? palette.primary : Color.primary.opacity(0.07),
+            in: Capsule()
+        )
+    }
+
+    private func isDisplayCurrentlyTargeted(_ display: DisplayInfo) -> Bool {
+        switch controller.settings.displayScope {
+        case .allScreens:
+            return true
+        case .mainOnly:
+            return display.isPrimary
+        case .activeScreen:
+            return false
+        case .selectedScreens:
+            return controller.settings.selectedDisplayIDs.contains(display.id)
+        }
     }
 
     // MARK: - Style Picker

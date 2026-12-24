@@ -81,4 +81,36 @@ struct SwitchStateMachineTests {
         let reset = store.reset()
         #expect(reset.primaryStyle == .pill)
     }
+
+    @Test func legacySettingsJSONWithoutSelectedDisplayIDsDecodesCleanly() throws {
+        let legacyJSON = """
+        {
+          "primaryStyle": "border",
+          "showPill": false,
+          "showBorder": true,
+          "showCenterHUD": false,
+          "accentTheme": "aurora",
+          "displayScope": "mainOnly",
+          "machineLabel": "Desk Mac"
+        }
+        """
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: Data(legacyJSON.utf8))
+        #expect(decoded.primaryStyle == .border)
+        #expect(decoded.showBorder)
+        #expect(decoded.accentTheme == .aurora)
+        #expect(decoded.displayScope == .mainOnly)
+        #expect(decoded.selectedDisplayIDs.isEmpty)
+        #expect(decoded.machineLabel == "Desk Mac")
+    }
+
+    @Test func selectedScreensDisplayScopeRoundTrips() throws {
+        var settings = AppSettings()
+        settings.displayScope = .selectedScreens
+        settings.selectedDisplayIDs = [1, 69734208]
+
+        let data = try JSONEncoder().encode(settings)
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: data)
+        #expect(decoded.displayScope == .selectedScreens)
+        #expect(decoded.selectedDisplayIDs == [1, 69734208])
+    }
 }

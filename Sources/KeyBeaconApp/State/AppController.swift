@@ -15,6 +15,7 @@ final class AppController: ObservableObject {
     @Published private(set) var connectedUSBDevices: [USBDeviceInfo] = []
     @Published private(set) var matchedDevices: [USBDeviceInfo] = []
     @Published private(set) var dynamicSwitchDevices: [USBDeviceInfo] = []
+    @Published private(set) var availableDisplays: [DisplayInfo] = []
     @Published private(set) var isKeyboardActive: Bool = false
     @Published private(set) var isPreviewActive: Bool = false
 
@@ -43,6 +44,7 @@ final class AppController: ObservableObject {
     private var learnTimerTask: Task<Void, Never>?
     private var learnBaseline: [USBDeviceInfo] = []
     private var learnEvents: [USBDeviceInfo] = []
+    private var screenObserver: NSObjectProtocol?
 
     private var isStarted = false
 
@@ -86,6 +88,17 @@ final class AppController: ObservableObject {
             self?.recordLearnEvent(device)
         }
 
+        availableDisplays = OverlayWindowController.currentDisplays()
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.availableDisplays = OverlayWindowController.currentDisplays()
+            }
+        }
+
         usbMonitor.start()
         onMenuBarUpdate?()
     }
@@ -94,6 +107,10 @@ final class AppController: ObservableObject {
         debounceTask?.cancel()
         previewEndTask?.cancel()
         learnTimerTask?.cancel()
+        if let screenObserver {
+            NotificationCenter.default.removeObserver(screenObserver)
+            self.screenObserver = nil
+        }
         usbMonitor.stop()
         overlayController.hideAll()
     }
@@ -126,6 +143,33 @@ final class AppController: ObservableObject {
             updated.soundOnDisconnect = .none
             settings = updated
         }
+    }
+
+    func selectDisplayScope(_ scope: DisplayScope) {
+        var updated = settings
+        updated.displayScope = scope
+        if scope == .selectedScreens && updated.selectedDisplayIDs.isEmpty {
+            if let primary = availableDisplays.first(where: { $0.isPrimary }) ?? availableDisplays.first {
+                updated.selectedDisplayIDs = [primary.id]
+            }
+        }
+        settings = updated
+    }
+
+    func toggleSelectedDisplay(_ displayID: UInt32) {
+        var updated = settings
+        if updated.displayScope != .selectedScreens {
+            updated.displayScope = .selectedScreens
+            updated.selectedDisplayIDs = [displayID]
+        } else if let idx = updated.selectedDisplayIDs.firstIndex(of: displayID) {
+            updated.selectedDisplayIDs.remove(at: idx)
+            if updated.selectedDisplayIDs.isEmpty {
+                updated.displayScope = .mainOnly
+            }
+        } else {
+            updated.selectedDisplayIDs.append(displayID)
+        }
+        settings = updated
     }
 
     func resetDefaults() {
@@ -413,6 +457,7 @@ final class AppController: ObservableObject {
                 || oldValue.showBorder != settings.showBorder
                 || oldValue.showCenterHUD != settings.showCenterHUD
                 || oldValue.displayScope != settings.displayScope
+                || oldValue.selectedDisplayIDs != settings.selectedDisplayIDs
                 || oldValue.pillPosition != settings.pillPosition
 
             if layerChanged {

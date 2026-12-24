@@ -81,8 +81,16 @@ public struct L10n: Sendable {
     public var machineLabelTitle: String { t("本机显示名称", "Machine Label") }
     public var machineLabelPlaceholder: String { t("例如：MacBook / 工位 Mac", "e.g. MacBook / Desk Mac") }
     public var displayScopeTitle: String { t("显示屏幕", "Display Scope") }
-    public var displayMainOnly: String { t("仅主显示器", "Main Display Only") }
+    public var displayPrimary: String { t("主显示器", "Primary Display") }
+    public var displayMainOnly: String { displayPrimary }
     public var displayAllScreens: String { t("全部显示器", "All Displays") }
+    public var displayActiveScreen: String { t("跟随当前活跃屏", "Active Screen") }
+    public var displaySelectedScreens: String { t("指定显示器", "Selected Displays") }
+    public var primaryDisplayBadge: String { t("主屏", "Primary") }
+    public var popoverDisplayTitle: String { t("显示屏幕", "Displays") }
+    public var displayAllShort: String { t("全部", "All") }
+    public var displayPrimaryShort: String { t("主屏", "Primary") }
+    public var displayActiveShort: String { t("跟随", "Active") }
     public var customColorTitle: String { t("自定义颜色", "Custom Color") }
 
     public var pillOptionsTitle: String { t("顶部胶囊选项", "Pill Options") }

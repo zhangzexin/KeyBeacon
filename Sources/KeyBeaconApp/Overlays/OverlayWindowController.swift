@@ -86,7 +86,7 @@ final class OverlayWindowController {
         self.currentIsActive = isActive
         self.currentDeviceName = deviceName
 
-        let targetScreens = resolvedScreens(scope: settings.displayScope)
+        let targetScreens = resolvedScreens(settings: settings)
         pruneStalePanels(validIDs: Set(targetScreens.compactMap { screenID(for: $0) }))
 
         if isActive {
@@ -124,7 +124,7 @@ final class OverlayWindowController {
 
     func refreshAppearance(settings: AppSettings) {
         self.currentSettings = settings
-        let targetScreens = resolvedScreens(scope: settings.displayScope)
+        let targetScreens = resolvedScreens(settings: settings)
         pruneStalePanels(validIDs: Set(targetScreens.compactMap { screenID(for: $0) }))
 
         if presentation.isPillVisible && settings.showPill {
@@ -145,7 +145,7 @@ final class OverlayWindowController {
     }
 
     private func rebuildPanels() {
-        let targetScreens = resolvedScreens(scope: currentSettings.displayScope)
+        let targetScreens = resolvedScreens(settings: currentSettings)
         pruneStalePanels(validIDs: Set(targetScreens.compactMap { screenID(for: $0) }))
         if presentation.isPillVisible && currentSettings.showPill {
             attachPillContent(on: targetScreens, settings: currentSettings, deviceName: currentDeviceName)
@@ -377,13 +377,42 @@ final class OverlayWindowController {
     }
 
     // MARK: - Helpers
-    private func resolvedScreens(scope: DisplayScope) -> [NSScreen] {
-        switch scope {
+    static func currentDisplays() -> [DisplayInfo] {
+        NSScreen.screens.enumerated().compactMap { index, screen in
+            guard let num = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else {
+                return nil
+            }
+            return DisplayInfo(
+                id: num.uint32Value,
+                name: screen.localizedName,
+                width: Int(round(screen.frame.width)),
+                height: Int(round(screen.frame.height)),
+                isPrimary: index == 0
+            )
+        }
+    }
+
+    private func resolvedScreens(settings: AppSettings) -> [NSScreen] {
+        let allScreens = NSScreen.screens
+        guard let primary = allScreens.first else { return [] }
+
+        switch settings.displayScope {
         case .mainOnly:
-            if let main = NSScreen.main { return [main] }
-            return NSScreen.screens.prefix(1).map { $0 }
+            return [primary]
         case .allScreens:
-            return NSScreen.screens
+            return allScreens
+        case .activeScreen:
+            return [NSScreen.main ?? primary]
+        case .selectedScreens:
+            if settings.selectedDisplayIDs.isEmpty {
+                return [primary]
+            }
+            let selected = Set(settings.selectedDisplayIDs)
+            let matched = allScreens.filter { screen in
+                guard let id = screenID(for: screen) else { return false }
+                return selected.contains(id)
+            }
+            return matched.isEmpty ? [primary] : matched
         }
     }
 

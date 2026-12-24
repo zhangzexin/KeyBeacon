@@ -69,8 +69,30 @@ public enum BorderAnimationStyle: String, CaseIterable, Codable, Sendable, Ident
 public enum DisplayScope: String, CaseIterable, Codable, Sendable, Identifiable {
     case mainOnly
     case allScreens
+    case activeScreen
+    case selectedScreens
 
     public var id: String { rawValue }
+}
+
+public struct DisplayInfo: Identifiable, Equatable, Hashable, Sendable {
+    public let id: UInt32
+    public let name: String
+    public let width: Int
+    public let height: Int
+    public let isPrimary: Bool
+
+    public init(id: UInt32, name: String, width: Int, height: Int, isPrimary: Bool) {
+        self.id = id
+        self.name = name
+        self.width = width
+        self.height = height
+        self.isPrimary = isPrimary
+    }
+
+    public var resolutionText: String {
+        "\(width)×\(height)"
+    }
 }
 
 public enum AppLanguage: String, CaseIterable, Codable, Sendable, Identifiable {
