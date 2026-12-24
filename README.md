@@ -6,7 +6,7 @@
 
 [![Platform](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6.0%2B-F05138?logo=swift&logoColor=white)](https://swift.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-30D158.svg)](LICENSE)
+[![License: Non-Commercial + No Claude](https://img.shields.io/badge/License-Non--Commercial%20%2B%20No%20Claude-FF5E3A.svg)](LICENSE)
 
 If you share one keyboard and mouse across multiple computers using a physical USB/KVM switch (like **UGREEN**, Baseus, Anker, or a monitor KVM), macOS stays completely silent when the switch flips. KeyBeacon gives you an Apple-native, visually refined indicator the moment your keyboard arrives — with **zero Input Monitoring or Accessibility permissions required**.
 
@@ -91,4 +91,8 @@ KeyBeacon/
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Licensed under the **[KeyBeacon Non-Commercial + No Claude License (NC-NO-CLAUDE-1.0)](LICENSE)** *(source-available, not OSI-approved open source)*.
+
+- **Personal & non-commercial use**: Free to use, study, modify, and share with attribution.
+- **Commercial use**: **Prohibited** without purchasing a paid written Commercial License (contact `<your-email@example.com>`).
+- **No Claude / No Anthropic**: **Anthropic, PBC**, **Claude** / **Claude Code**, `ClaudeBot`, and all Anthropic training, fine-tuning, distillation, evaluation, and benchmarking pipelines are explicitly excluded from any rights under this license (with explicit EU DSM Directive Article 4(3) TDM opt-out).

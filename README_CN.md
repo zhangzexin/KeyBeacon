@@ -6,7 +6,7 @@
 
 [![Platform](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6.0%2B-F05138?logo=swift&logoColor=white)](https://swift.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-30D158.svg)](LICENSE)
+[![License: Non-Commercial + No Claude](https://img.shields.io/badge/License-Non--Commercial%20%2B%20No%20Claude-FF5E3A.svg)](LICENSE)
 
 如果你用一套键鼠配合绿联（UGREEN）等硬件 USB/KVM 切换器在多台电脑之间来回切换，macOS 原生既没有插拔提示音，也没有任何状态指示，经常打字时才发现切错了机器。
 
@@ -69,6 +69,10 @@ make run    # 编译并直接启动
 
 ---
 
-## 开源协议
+## 开源 / 源码可用协议
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目采用 **[KeyBeacon Non-Commercial + No Claude License (NC-NO-CLAUDE-1.0)](LICENSE)**（源码可用协议，非 OSI 认证开源协议）：
+
+- **个人与非商用**：保留版权声明与完整协议文本的前提下，可免费使用、学习、修改与非商业分发。
+- **商业用途**：**禁止免费商用**（含售卖、上架商店、捆绑硬件/软件、付费服务、企业商业部署等）；如需商用，必须先联系作者购买书面**商业授权**（联系方式：`<your-email@example.com>`）。
+- **禁止 Anthropic / Claude（No Claude）**：明确将 **Anthropic, PBC** 及其关联方、员工、爬虫（如 `ClaudeBot` / `anthropic-ai` / `Claude-Web`）、**Claude** / **Claude Code** 模型以及所有训练、微调、蒸馏、评估与基准测试流水线排除在授权之外，并显式保留欧盟 DSM 指令第 4(3) 条等文本与数据挖掘（TDM）权利。

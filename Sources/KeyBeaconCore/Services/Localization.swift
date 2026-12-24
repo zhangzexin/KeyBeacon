@@ -192,5 +192,5 @@ public struct L10n: Sendable {
           "A native macOS keyboard focus indicator for hardware USB & KVM switches")
     }
     public var versionPrefix: String { t("版本", "Version") }
-    public var licenseLabel: String { t("MIT 开源协议", "MIT License") }
+    public var licenseLabel: String { t("非商用 · No Claude 协议", "Non-Commercial · No Claude") }
 }
