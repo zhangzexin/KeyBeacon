@@ -8,147 +8,87 @@ struct EdgeGlowBorderView: View {
     let animationStyle: BorderAnimationStyle
     let isVisible: Bool
     let pulseToken: Int
+    var cornerRadius: CGFloat = 0
 
-    @State private var breatheDimmed = false
     @State private var switchFlash = false
-    @State private var auroraAngle: Double = 0
 
-    private var cornerRadius: CGFloat { 12 }
-    private var edgeGlowDepth: CGFloat {
-        CGFloat(22 + glowIntensity * 42)
+    private var shouldRunTimeline: Bool {
+        isVisible && (palette.isAurora || animationStyle == .breathing)
     }
 
-    private var activeOpacity: Double {
-        guard isVisible else { return 0 }
-        switch animationStyle {
-        case .staticGlow:
-            return 0.95
-        case .breathing:
-            return breatheDimmed ? 0.56 : 1.0
-        case .pulseOnSwitch:
-            return switchFlash ? 1.0 : 0.58
-        }
+    private var rotationPeriod: Double {
+        palette.isAurora ? 4.2 : 7.0
     }
 
     var body: some View {
-        ZStack {
-            // Four tapered edge ambient glow bands (GPU-cheap, zero full-screen blur)
-            VStack(spacing: 0) {
-                LinearGradient(
-                    colors: [
-                        palette.primary.opacity(0.24 * glowIntensity),
-                        palette.secondary.opacity(0.07 * glowIntensity),
-                        .clear
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: edgeGlowDepth)
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !shouldRunTimeline)) { timeline in
+            let elapsed = timeline.date.timeIntervalSinceReferenceDate
+            let angle = (elapsed.truncatingRemainder(dividingBy: rotationPeriod) / rotationPeriod) * 360.0
+            let breatheFactor: Double = {
+                guard animationStyle == .breathing else { return 1.0 }
+                let wave = (sin(elapsed * (2.0 * .pi / 2.8)) + 1.0) * 0.5
+                return 0.62 + wave * 0.38
+            }()
+            let baseOpacity: Double = {
+                guard isVisible else { return 0 }
+                switch animationStyle {
+                case .staticGlow:
+                    return 0.96
+                case .breathing:
+                    return breatheFactor
+                case .pulseOnSwitch:
+                    return switchFlash ? 1.0 : 0.66
+                }
+            }()
 
-                Spacer(minLength: 0)
+            let frameShape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            let prismGradient = AngularGradient(
+                colors: palette.borderAngularColors,
+                center: .center,
+                angle: .degrees(angle)
+            )
+            let bloomGradient = AngularGradient(
+                colors: palette.borderAngularColors,
+                center: .center,
+                angle: .degrees(palette.isAurora ? angle + 22.0 : angle)
+            )
 
-                LinearGradient(
-                    colors: [
-                        palette.secondary.opacity(0.22 * glowIntensity),
-                        palette.primary.opacity(0.06 * glowIntensity),
-                        .clear
-                    ],
-                    startPoint: .bottom,
-                    endPoint: .top
-                )
-                .frame(height: edgeGlowDepth)
-            }
+            ZStack {
+                // 1. Wide diffused prism halo
+                frameShape
+                    .stroke(prismGradient, lineWidth: CGFloat(20 + glowIntensity * 46))
+                    .blur(radius: CGFloat(10 + glowIntensity * 14))
+                    .opacity((palette.isAurora ? 0.88 : 0.68) * glowIntensity)
 
-            HStack(spacing: 0) {
-                LinearGradient(
-                    colors: [
-                        palette.primary.opacity(0.22 * glowIntensity),
-                        palette.secondary.opacity(0.06 * glowIntensity),
-                        .clear
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-                .frame(width: edgeGlowDepth)
+                // 2. Tight neon bloom
+                frameShape
+                    .stroke(bloomGradient, lineWidth: CGFloat(max(thickness * 3.0, 9.0)))
+                    .blur(radius: 4.5)
+                    .opacity(0.92 * glowIntensity)
 
-                Spacer(minLength: 0)
+                // 3. Flush 0pt razor-sharp luminous rim + inner white specular sheen
+                frameShape
+                    .strokeBorder(prismGradient, lineWidth: thickness)
 
-                LinearGradient(
-                    colors: [
-                        palette.secondary.opacity(0.22 * glowIntensity),
-                        palette.primary.opacity(0.06 * glowIntensity),
-                        .clear
-                    ],
-                    startPoint: .trailing,
-                    endPoint: .leading
-                )
-                .frame(width: edgeGlowDepth)
-            }
-
-            // Crisp luminous outer border stroke
-            if palette.isAurora {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                frameShape
                     .strokeBorder(
-                        AngularGradient(
-                            colors: palette.auroraAngularColors,
-                            center: .center,
-                            angle: .degrees(auroraAngle)
-                        ),
-                        lineWidth: thickness
+                        Color.white.opacity((palette.isAurora ? 0.50 : 0.34) * glowIntensity),
+                        lineWidth: max(0.8, thickness * 0.22)
                     )
-                    .padding(thickness * 0.5)
-            } else {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [palette.primary, palette.secondary, palette.primary.opacity(0.85)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: thickness
-                    )
-                    .padding(thickness * 0.5)
             }
-
-            // Inner specular hairline for refined glass-like rim
-            RoundedRectangle(cornerRadius: max(4, cornerRadius - thickness), style: .continuous)
-                .strokeBorder(Color.white.opacity(0.22 * glowIntensity), lineWidth: 0.75)
-                .padding(thickness + 0.5)
-        }
-        .ignoresSafeArea()
-        .opacity(activeOpacity)
-        .animation(.easeInOut(duration: 0.35), value: isVisible)
-        .onAppear {
-            configureAnimations()
-        }
-        .onChange(of: animationStyle) { _, _ in
-            configureAnimations()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            .ignoresSafeArea()
+            .drawingGroup()
+            .opacity(baseOpacity)
+            .animation(.easeInOut(duration: 0.35), value: isVisible)
         }
         .onChange(of: pulseToken) { _, _ in
             triggerPulse()
         }
         .onChange(of: isVisible) { _, newValue in
             if newValue {
-                configureAnimations()
                 triggerPulse()
-            }
-        }
-    }
-
-    private func configureAnimations() {
-        if palette.isAurora {
-            withAnimation(.linear(duration: 10).repeatForever(autoreverses: false)) {
-                auroraAngle = 360
-            }
-        }
-        if animationStyle == .breathing {
-            breatheDimmed = false
-            withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
-                breatheDimmed = true
-            }
-        } else {
-            withAnimation(.easeOut(duration: 0.25)) {
-                breatheDimmed = false
             }
         }
     }

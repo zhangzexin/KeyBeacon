@@ -46,13 +46,27 @@ struct ThemePalette: Sendable {
 
     var auroraAngularColors: [Color] {
         [
-            Color(nsColor: .kbFromHex("#30D158")!),
-            Color(nsColor: .kbFromHex("#00C7BE")!),
-            Color(nsColor: .kbFromHex("#0A84FF")!),
-            Color(nsColor: .kbFromHex("#5E5CE6")!),
-            Color(nsColor: .kbFromHex("#BF5AF2")!),
-            Color(nsColor: .kbFromHex("#FF375F")!),
-            Color(nsColor: .kbFromHex("#30D158")!)
+            Color(nsColor: .kbFromHex("#00F5FF")!), // Electric Cyan
+            Color(nsColor: .kbFromHex("#2E7DFF")!), // Vivid Azure
+            Color(nsColor: .kbFromHex("#9D4EDD")!), // Neon Violet
+            Color(nsColor: .kbFromHex("#FF2E93")!), // Hot Magenta
+            Color(nsColor: .kbFromHex("#FF5E3A")!), // Vibrant Coral
+            Color(nsColor: .kbFromHex("#FFCC00")!), // Solar Gold
+            Color(nsColor: .kbFromHex("#00F58A")!), // Electric Mint
+            Color(nsColor: .kbFromHex("#00F5FF")!)  // Loop back seamlessly
+        ]
+    }
+
+    var borderAngularColors: [Color] {
+        if isAurora {
+            return auroraAngularColors
+        }
+        return [
+            Color.white.opacity(0.85),
+            primary,
+            secondary,
+            primary,
+            Color.white.opacity(0.85)
         ]
     }
 }

@@ -17,8 +17,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var pillCompact: Bool = false
 
     // Border options
-    public var borderThickness: Double = 3.0
-    public var borderGlowIntensity: Double = 0.75
+    public var borderThickness: Double = 4.0
+    public var borderGlowIntensity: Double = 0.85
     public var borderAnimation: BorderAnimationStyle = .breathing
     public var borderPersistent: Bool = true
     public var borderAutoHideSeconds: Double = 2.5
@@ -55,8 +55,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
         pillPosition: PillPosition = .topCenter,
         pillShowDeviceName: Bool = true,
         pillCompact: Bool = false,
-        borderThickness: Double = 3.0,
-        borderGlowIntensity: Double = 0.75,
+        borderThickness: Double = 4.0,
+        borderGlowIntensity: Double = 0.85,
         borderAnimation: BorderAnimationStyle = .breathing,
         borderPersistent: Bool = true,
         borderAutoHideSeconds: Double = 2.5,

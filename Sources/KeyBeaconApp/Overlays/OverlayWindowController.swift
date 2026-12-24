@@ -6,7 +6,11 @@ final class ClickThroughPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    init(frame: NSRect) {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        frameRect
+    }
+
+    init(frame: NSRect, level: NSWindow.Level = .statusBar) {
         super.init(
             contentRect: frame,
             styleMask: [.borderless, .nonactivatingPanel],
@@ -17,7 +21,7 @@ final class ClickThroughPanel: NSPanel {
         backgroundColor = .clear
         hasShadow = false
         ignoresMouseEvents = true
-        level = .statusBar
+        self.level = level
         isMovable = false
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
@@ -220,8 +224,8 @@ final class OverlayWindowController {
     private func pillFrame(on screen: NSScreen, size: NSSize, position: PillPosition) -> NSRect {
         let visible = screen.visibleFrame
         let shadowPad: CGFloat = 24
-        let edgeMargin: CGFloat = 14
-        let topClearance = max(edgeMargin, screen.safeAreaInsets.top > 0 ? 8 : edgeMargin)
+        let edgeMargin: CGFloat = 6
+        let topClearance: CGFloat = 6
 
         let x: CGFloat
         let y: CGFloat
@@ -285,18 +289,23 @@ final class OverlayWindowController {
         let palette = ThemePalette.resolve(theme: settings.accentTheme, customHex: settings.customAccentHex)
         for screen in screens {
             guard let id = screenID(for: screen) else { continue }
-            let panel = borderPanels[id] ?? ClickThroughPanel(frame: screen.frame)
+            let panel = borderPanels[id] ?? ClickThroughPanel(frame: screen.frame, level: .screenSaver)
             borderPanels[id] = panel
             panel.setFrame(screen.frame, display: true)
 
+            let screenCornerRadius: CGFloat = screen.safeAreaInsets.top > 0 ? 12 : 0
             let root = BorderHostContainer(
                 state: presentation,
                 palette: palette,
                 thickness: settings.borderThickness,
                 glowIntensity: settings.borderGlowIntensity,
-                animationStyle: settings.borderAnimation
+                animationStyle: settings.borderAnimation,
+                cornerRadius: screenCornerRadius
             )
-            panel.contentView = NSHostingView(rootView: root)
+            let hosting = NSHostingView(rootView: root)
+            hosting.frame = NSRect(origin: .zero, size: screen.frame.size)
+            hosting.autoresizingMask = [.width, .height]
+            panel.contentView = hosting
         }
     }
 
@@ -432,6 +441,7 @@ private struct BorderHostContainer: View {
     let thickness: Double
     let glowIntensity: Double
     let animationStyle: BorderAnimationStyle
+    let cornerRadius: CGFloat
 
     var body: some View {
         EdgeGlowBorderView(
@@ -440,7 +450,8 @@ private struct BorderHostContainer: View {
             glowIntensity: glowIntensity,
             animationStyle: animationStyle,
             isVisible: state.isBorderVisible,
-            pulseToken: state.pulseToken
+            pulseToken: state.pulseToken,
+            cornerRadius: cornerRadius
         )
     }
 }

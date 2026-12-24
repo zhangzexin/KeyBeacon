@@ -35,17 +35,17 @@ struct DynamicPillView: View {
 
             Text(machineLabel)
                 .font(.system(size: isCompact ? 12 : 13, weight: .semibold, design: .rounded))
-                .foregroundStyle(.primary.opacity(0.95))
+                .foregroundStyle(Color.white)
                 .lineLimit(1)
 
             if !isCompact && showDeviceName, let deviceName, !deviceName.isEmpty {
                 Rectangle()
-                    .fill(Color.primary.opacity(0.16))
+                    .fill(Color.white.opacity(0.24))
                     .frame(width: 1, height: 12)
 
                 Text(deviceName)
                     .font(.system(size: 11.5, weight: .medium, design: .rounded))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.white.opacity(0.74))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 150, alignment: .leading)
@@ -57,12 +57,14 @@ struct DynamicPillView: View {
             ZStack {
                 VisualEffectView(material: .hudWindow, blendingMode: .behindWindow, state: .active, cornerRadius: 999)
                 Capsule()
+                    .fill(Color.black.opacity(0.68))
+                Capsule()
                     .fill(
                         LinearGradient(
                             colors: [
                                 Color.white.opacity(0.08),
-                                palette.primary.opacity(0.06),
-                                Color.black.opacity(0.08)
+                                palette.primary.opacity(0.10),
+                                Color.black.opacity(0.10)
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -73,18 +75,8 @@ struct DynamicPillView: View {
         }
         .overlay {
             Capsule()
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.38),
-                            palette.primary.opacity(0.45),
-                            Color.white.opacity(0.12)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 0.9
-                )
+                .strokeBorder(palette.linearGradient, lineWidth: 1.0)
+                .opacity(0.55)
         }
         .shadow(color: Color.black.opacity(0.28), radius: 14, x: 0, y: 6)
         .shadow(color: palette.primary.opacity(0.22), radius: 10, x: 0, y: 2)

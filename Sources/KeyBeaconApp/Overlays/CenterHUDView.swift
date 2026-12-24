@@ -45,7 +45,7 @@ struct CenterHUDView: View {
 
             Text(title)
                 .font(.system(size: 16, weight: .semibold, design: .rounded))
-                .foregroundStyle(.primary.opacity(0.96))
+                .foregroundStyle(Color.white)
 
             HStack(spacing: 6) {
                 Circle()
@@ -54,14 +54,14 @@ struct CenterHUDView: View {
 
                 Text(machineLabel)
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.primary.opacity(0.9))
+                    .foregroundStyle(Color.white.opacity(0.95))
 
                 if let deviceName, !deviceName.isEmpty {
                     Text("·")
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(Color.white.opacity(0.45))
                     Text(deviceName)
                         .font(.system(size: 11.5, weight: .medium, design: .rounded))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.white.opacity(0.75))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .frame(maxWidth: 120)
@@ -69,7 +69,7 @@ struct CenterHUDView: View {
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 4)
-            .background(Color.primary.opacity(0.07), in: Capsule())
+            .background(Color.white.opacity(0.12), in: Capsule())
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 20)
@@ -78,12 +78,14 @@ struct CenterHUDView: View {
             ZStack {
                 VisualEffectView(material: .hudWindow, blendingMode: .behindWindow, state: .active, cornerRadius: 26)
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(Color.black.opacity(0.58))
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [
                                 Color.white.opacity(0.10),
-                                tintPrimary.opacity(isConnected ? 0.05 : 0.0),
-                                Color.black.opacity(0.10)
+                                tintPrimary.opacity(isConnected ? 0.08 : 0.0),
+                                Color.black.opacity(0.08)
                             ],
                             startPoint: .top,
                             endPoint: .bottom
