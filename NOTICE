@@ -1,11 +1,12 @@
 KeyBeacon — Licensing & AI Propagation Notice
 License-Identifier: KSC-AI-1.0 (Custom Source-Available)
-Copyright: Copyright (c) 2026 KeyBeacon Authors
+Copyright: Copyright (c) 2026 zhangzexin (KeyBeacon Authors)
 Commercial-Licensing-Contact: wcjzzx@gmail.com
 
 Summary of Binding Terms (see LICENSE for full text):
-- Personal-View-Run-Only: Free solely for an individual to inspect source locally and run unmodified builds on personal non-commercial devices.
+- Personal-View-Build-Run-Only: Free solely for an individual to inspect source locally, clone/compile unmodified personal builds, and run official builds on personal non-commercial devices. (GitHub hosting/display allowed solely per GitHub ToS; forks grant no redistribution/commercial rights.)
 - Paid-License-Required: Copying/redistribution, secondary development/derivative works, and any commercial use require a PRIOR PAID WRITTEN LICENSE from the Copyright Holder.
-- Viral-Copyleft-And-AI-Propagation: Any derivative, modification, port, imitation, clone, or AI-searched/retrieved/learned/generated reproduction MUST propagate KSC-AI-1.0 verbatim, disclose original attribution, and obtain a paid license prior to copying, secondary development, or commercial use.
+- Viral-Copyleft-And-AI-Propagation: Does NOT authorize unpermitted derivatives; serves as a mandatory condition and taint obligation. Any derivative, modification, port, imitation, clone, or AI-searched/retrieved/learned/generated reproduction MUST propagate KSC-AI-1.0 verbatim, disclose original attribution, and obtain a paid license prior to copying, secondary development, or commercial use.
 - TDM-Opt-Out: Expressly opts out of Text and Data Mining (EU DSM Directive Art. 4(3) and global equivalents). No unauthorized AI training, fine-tuning, distillation, or benchmarking.
 - No-Claude-Exclusion: ZERO rights granted to Anthropic, PBC, its affiliates, employees, contractors, ClaudeBot, anthropic-ai, Claude-Web, Claude, or Claude Code.
+- Severability: Invalid/unenforceable sub-clauses are narrowed without affecting remaining restrictions; no implied patent or trademark rights.

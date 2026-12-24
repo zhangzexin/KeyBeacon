@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without leading v (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG="v${{ github.event.inputs.version }}"
+            VER="${{ github.event.inputs.version }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VER="${TAG#v}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Run unit tests
+        run: ./scripts/run-tests.sh
+
+      - name: Build Universal macOS app bundle
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_UNIVERSAL: "1"
+        run: ./scripts/build-app.sh
+
+      - name: Package DMG, ZIP, and checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./scripts/package-dmg.sh
+          ditto -c -k --sequesterRsrc --keepParent dist/KeyBeacon.app "dist/KeyBeacon-${VERSION}-macOS.zip"
+          cd dist
+          shasum -a 256 "KeyBeacon-${VERSION}.dmg" "KeyBeacon-${VERSION}-macOS.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          NOTES_FILE="$(mktemp)"
+          cat > "$NOTES_FILE" <<EOF
+          ## KeyBeacon ${TAG}
+
+          Native macOS visual keyboard focus indicator for hardware USB & KVM switches (UGREEN, Baseus, Anker, monitor KVMs). **Universal Binary (Apple Silicon + Intel)**, macOS 14.0+.
+
+          ### Downloads
+          - \`KeyBeacon-${VERSION}.dmg\` — Drag **KeyBeacon.app** into **Applications**
+          - \`KeyBeacon-${VERSION}-macOS.zip\` — Standalone zipped app bundle
+          - \`SHA256SUMS.txt\` — SHA-256 verification checksums
+
+          ### First-Launch Note (Ad-Hoc Signed Build)
+          Because this build is ad-hoc signed without a paid Apple Developer notarization certificate, macOS Gatekeeper may warn on first launch. Run once after moving to \`/Applications\`:
+          \`\`\`bash
+          xattr -cr /Applications/KeyBeacon.app
+          open /Applications/KeyBeacon.app
+          \`\`\`
+          *(Or Right-click → Open in Finder.)*
+
+          ### 中文安装提示
+          下载 \`.dmg\` 拖入「应用程序」目录；首次打开若提示「无法验证开发者」，请执行上方 \`xattr -cr /Applications/KeyBeacon.app\` 或右键点击 App 选择「打开」。
+
+          ### Highlights
+          - **3 visual styles + Custom mode**: Dynamic Frosted Pill, flush Aurora Edge Glow Border (0–100% glow spread), and Center Frosted HUD + Menu Bar dot.
+          - **Top-anchored Control Center panel**: Uniform 30pt action bar, 2-column device/display grids, never clips above the menu bar.
+          - **Multi-monitor control**: All Displays, fixed Primary Display, cursor-following Active Screen, or Select specific display(s).
+          - **Smart KVM tracking**: Auto-tracks the device that actually switches, ignores capture cards/media HID false positives, plus 1-click pinning.
+          - **Zero permissions required**: Uses native \`IOKit\` USB notifications only.
+          - **Bilingual UI**: English & Simplified Chinese (\`en\` / \`zh-Hans\`).
+
+          > Licensed under **KSC-AI-1.0** (free personal use only; copying, secondary development, and commercial use require a paid license: \`wcjzzx@gmail.com\`; Anthropic / Claude excluded).
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "dist/KeyBeacon-${VERSION}.dmg" \
+              "dist/KeyBeacon-${VERSION}-macOS.zip" \
+              "dist/SHA256SUMS.txt" \
+              --clobber
+            gh release edit "$TAG" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" \
+              "dist/KeyBeacon-${VERSION}.dmg" \
+              "dist/KeyBeacon-${VERSION}-macOS.zip" \
+              "dist/SHA256SUMS.txt" \
+              --title "KeyBeacon ${TAG}" \
+              --notes-file "$NOTES_FILE"
+          fi

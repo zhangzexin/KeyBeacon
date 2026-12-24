@@ -7,7 +7,8 @@ APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
 CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
-VERSION="1.0.0"
+VERSION="${VERSION:-1.0.0}"
+BUILD_UNIVERSAL="${BUILD_UNIVERSAL:-0}"
 
 echo "==> Preparing ${APP_BUNDLE}..."
 rm -rf "$APP_BUNDLE"
@@ -15,9 +16,14 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 cd "$ROOT_DIR"
 
-echo "==> Building ${APP_NAME} (release)..."
-if swift build -c release; then
-    BIN_DIR="$(swift build -c release --show-bin-path)"
+echo "==> Building ${APP_NAME} (release, universal=${BUILD_UNIVERSAL})..."
+SPM_BUILD_ARGS=(-c release)
+if [[ "$BUILD_UNIVERSAL" == "1" ]]; then
+    SPM_BUILD_ARGS+=(--arch arm64 --arch x86_64)
+fi
+
+if swift build "${SPM_BUILD_ARGS[@]}"; then
+    BIN_DIR="$(swift build "${SPM_BUILD_ARGS[@]}" --show-bin-path)"
     BIN_PATH="$BIN_DIR/${APP_NAME}"
     if [[ ! -f "$BIN_PATH" ]]; then
         echo "Error: compiled binary not found at $BIN_PATH" >&2

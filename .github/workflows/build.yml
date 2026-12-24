@@ -5,6 +5,7 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -17,13 +18,27 @@ jobs:
         run: swift --version
 
       - name: Run unit tests
-        run: swift test
+        run: ./scripts/run-tests.sh
 
-      - name: Build macOS app bundle
+      - name: Build Universal macOS app bundle
+        env:
+          BUILD_UNIVERSAL: "1"
         run: ./scripts/build-app.sh
 
-      - name: Upload app artifact
+      - name: Package DMG and ZIP
+        run: |
+          ./scripts/package-dmg.sh
+          ditto -c -k --sequesterRsrc --keepParent dist/KeyBeacon.app dist/KeyBeacon-macOS.zip
+          ls -lh dist/
+
+      - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KeyBeacon-macOS
-          path: dist/KeyBeacon.app
+          name: KeyBeacon-macOS-DMG
+          path: dist/KeyBeacon-*.dmg
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyBeacon-macOS-ZIP
+          path: dist/KeyBeacon-macOS.zip

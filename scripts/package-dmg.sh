@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="KeyBeacon"
-VERSION="1.0.0"
+VERSION="${VERSION:-1.0.0}"
 APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
 DMG_PATH="$ROOT_DIR/dist/${APP_NAME}-${VERSION}.dmg"
 STAGING_DIR="$(mktemp -d)"
