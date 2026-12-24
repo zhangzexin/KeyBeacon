@@ -13,7 +13,7 @@
 <p align="center">
   <img src="assets/demo.gif" alt="KeyBeacon Live Demo" width="760" />
   <br />
-  <sub><em>Real macOS 1080p screen capture showcasing all 3 live visual styles, theme switching, and downward-expanding multi-monitor selection (recorded on an isolated clean desktop, zero personal data).</em></sub>
+  <sub><em>Real macOS 1080p dual-monitor capture showcasing all 3 visual styles, theme switching, downward-expanding <code>Select</code> panel, and live cursor-following (<code>Active</code>) border jumping across displays (isolated clean desktops, zero personal data).</em></sub>
 </p>
 
 ---
