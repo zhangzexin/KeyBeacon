@@ -3,13 +3,28 @@ name: Build and Test
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'assets/**'
+      - 'LICENSE'
+      - 'NOTICE'
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'assets/**'
+      - 'LICENSE'
+      - 'NOTICE'
   workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,7 +38,9 @@ jobs:
       - name: Build Universal macOS app bundle
         env:
           BUILD_UNIVERSAL: "1"
-        run: ./scripts/build-app.sh
+        run: |
+          ./scripts/build-app.sh
+          lipo -info dist/KeyBeacon.app/Contents/MacOS/KeyBeacon
 
       - name: Package DMG and ZIP
         run: |
