@@ -74,6 +74,8 @@ Metal 加速的**彻底贴边**流光边框（外接显示器 `0pt` 直角严丝
 
 ## 直接下载成品（推荐）
 
+> **永久免费，自愿支持。** KeyBeacon 将始终在 GitHub 上为个人非商业用途免费提供。如果它让你在多台设备之间切换时更省心，也欢迎在 Mac App Store 上架后自愿购买一份，支持我继续维护和完善它。无论是否付费，都感谢你愿意使用 KeyBeacon！
+
 GitHub Actions 会自动构建 **Universal 通用安装包（同时支持 Apple Silicon M 系列与 Intel Mac）**：
 
 ### 方式一：Homebrew 一行安装（推荐）
