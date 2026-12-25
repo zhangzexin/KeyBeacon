@@ -75,6 +75,8 @@ Designed to match modern macOS Control Center proportions (`320pt` wide, uniform
 
 ## Download Ready-to-Use Build
 
+> **Free forever. Support if you'd like.** KeyBeacon will always be free on GitHub for personal, non-commercial use. If it makes switching between your computers a little easier, consider buying a copy on the Mac App Store once it's available. Every purchase helps me maintain KeyBeacon and build future improvements. Whether you choose to buy a copy or use the free version, thank you for being here!
+
 Grab the latest **Universal Binary (Apple Silicon + Intel)** built automatically by GitHub Actions:
 
 ### Option 1 · Homebrew (Recommended)
