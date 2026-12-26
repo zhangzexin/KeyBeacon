@@ -57,7 +57,8 @@ try {
     if ($check.ExitCode -ne 0) { throw "Packaged shader check failed ($($check.ExitCode))" }
     Move-Item -LiteralPath (Join-Path $temp $zipName) -Destination $zip -Force
     $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  $zipName" | Set-Content -LiteralPath "$zip.sha256" -Encoding ascii
+    # A CRLF terminator becomes part of the filename in macOS shasum -c.
+    [IO.File]::WriteAllText("$zip.sha256", "$hash  $zipName`n", [Text.Encoding]::ASCII)
     Write-Host "Verified $zip ($hash)"
 } finally {
     $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = $priorFlags
