@@ -1,0 +1,89 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['windows-v*']
+    paths:
+      - 'Windows/**'
+      - '.github/workflows/windows.yml'
+      - 'LICENSE'
+      - 'NOTICE'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Windows/**'
+      - '.github/workflows/windows.yml'
+      - 'LICENSE'
+      - 'NOTICE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test and package Windows x64
+        working-directory: Windows
+        shell: pwsh
+        run: |
+          rustup default stable-x86_64-pc-windows-msvc
+          if ($LASTEXITCODE) { throw 'Rust toolchain unavailable' }
+          rustc -Vv
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            ./package.ps1 -Tag $env:GITHUB_REF_NAME
+          } else {
+            ./package.ps1
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: KeyBeacon-Windows-x64
+          path: |
+            Windows/target/package/KeyBeacon-Windows-x64.zip
+            Windows/target/package/KeyBeacon-Windows-x64.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/windows-v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: KeyBeacon-Windows-x64
+      - name: Publish Windows preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          sha256sum --check KeyBeacon-Windows-x64.zip.sha256
+          cat > release.md <<'NOTES'
+          **Windows 11 x64 · 便携预览版 · Simplified Chinese UI**
+
+          下载下方 **KeyBeacon-Windows-x64.zip**，解压后运行 **KeyBeacon.exe**。右键托盘键盘图标，选择「识别切换器」，15 秒内切走再切回，点带 ★ 的键盘确认。默认全屏暂停特效，窗口化游戏可选「游戏与性能 → 仅托盘」。
+
+          Download **KeyBeacon-Windows-x64.zip**, extract it and run **KeyBeacon.exe**. Right-click the keyboard in the system tray, choose **识别切换器**, switch away and back within 15 seconds, then select the keyboard marked ★. Fullscreen apps pause the overlays by default. For windowed games choose **游戏与性能 → 仅托盘**.
+
+          适用于切换时产生 USB 断开和接入事件的硬件。支持核显和软件边框。预览版未签名，可用附带的 SHA-256 文件核对下载。无需安装驱动、Rust 或 Mac 端程序。
+
+          Requires a switch that disconnects and reconnects the USB device. Integrated graphics and software borders are supported. This unsigned preview includes instructions and licenses. Compare the ZIP with the accompanying SHA-256 file. No driver, Rust installation or Mac companion is required.
+          NOTES
+          gh release create "$TAG" --verify-tag --prerelease \
+            --title "KeyBeacon for Windows ${TAG#windows-v} Preview" --notes-file release.md \
+            KeyBeacon-Windows-x64.zip KeyBeacon-Windows-x64.zip.sha256

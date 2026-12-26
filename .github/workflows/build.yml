@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - '**.md'
       - 'assets/**'
+      - 'Windows/**'
+      - '.github/workflows/windows.yml'
       - 'LICENSE'
       - 'NOTICE'
   pull_request:
@@ -13,6 +15,8 @@ on:
     paths-ignore:
       - '**.md'
       - 'assets/**'
+      - 'Windows/**'
+      - '.github/workflows/windows.yml'
       - 'LICENSE'
       - 'NOTICE'
   workflow_dispatch:
