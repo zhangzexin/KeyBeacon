@@ -7,7 +7,7 @@ KeyBeacon shows when a physical USB or KVM switch routes your keyboard to this c
 ## Start here
 
 1. Download the ZIP and the separate checksum. This preview is unsigned. In PowerShell, run `Get-FileHash .\KeyBeacon-Windows-x64.zip -Algorithm SHA256` in your download folder and compare the hash with the first field of the checksum file. If they differ, discard the download.
-2. Extract the ZIP to a folder you can keep. Run **KeyBeacon.exe**. Look for a keyboard in the notification area, including hidden icons. Left-click for the panel or right-click for the complete menu.
+2. Extract the ZIP to a folder you can keep. Run **KeyBeacon.exe**. On a normal desktop the panel opens automatically until settings have been saved. Look for a keyboard in the notification area, including hidden icons. Left-click for the panel or right-click for the complete menu.
 3. Connect the keyboard to this PC. Select it directly, or choose **识别切换器** (detect switch), switch away and back within 15 seconds, then reopen the menu and select the keyboard marked ★. **Only the pinned device controls the indicator.** Use **取消固定设备** to clear it. Reopening the app previews the selected style for about three seconds.
 4. Choose a style and display. The panel shows up to two devices, prioritizing the pinned device and detected candidates. The right-click menu lists all connected USB keyboards and mice.
 

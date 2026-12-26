@@ -83,12 +83,15 @@ impl Gpu {
             .ok()
             .and_then(|factory| {
                 factory
-                    .EnumAdapterByGpuPreference::<IDXGIAdapter>(
+                    .EnumAdapterByGpuPreference::<IDXGIAdapter1>(
                         0,
                         DXGI_GPU_PREFERENCE_MINIMUM_POWER,
                     )
                     .ok()
-            });
+            })
+            .filter(|a| a.GetDesc1().is_ok_and(|d|
+                d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0))
+            .and_then(|a| a.cast::<IDXGIAdapter>().ok());
         D3D11CreateDevice(
             adapter.as_ref(),
             if adapter.is_some() {

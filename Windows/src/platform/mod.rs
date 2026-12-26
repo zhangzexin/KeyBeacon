@@ -458,7 +458,9 @@ pub fn run() -> Result<()> {
             Some(instance()),
             None,
         )?;
-        let mut config: Config = fs::read(folder().join("prototype.json"))
+        let settings = folder().join("prototype.json");
+        let first_launch = !settings.exists() && std::env::args_os().len() == 1;
+        let mut config: Config = fs::read(settings)
             .ok()
             .and_then(|v| serde_json::from_slice(&v).ok())
             .unwrap_or_default();
@@ -500,6 +502,10 @@ pub fn run() -> Result<()> {
             app.preview();
         }
         app.update();
+        if first_launch && window::fullscreen(&app.scene.monitors) == Some(false) {
+            // Explorer may put the new tray icon in its overflow menu.
+            app.toggle();
+        }
         APP.with(|cell| cell.replace(Some(app)));
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).0 > 0 {

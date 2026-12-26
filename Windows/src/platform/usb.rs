@@ -78,7 +78,7 @@ unsafe fn parent(path: PCWSTR, keyboard: bool) -> Result<Option<Device>, ()> {
             return Ok(Some(Device { id, name, keyboard }));
         }
         // Non-USB and Bluetooth keyboards do not represent a USB KVM.
-        if id.starts_with("BTH") || id.starts_with("ACPI\\") || id.starts_with("ROOT\\") {
+        if ["BTH", "ACPI\\", "ROOT\\", "HTREE\\"].iter().any(|prefix| id.starts_with(*prefix)) {
             break;
         }
         let mut next = 0;
@@ -90,6 +90,46 @@ unsafe fn parent(path: PCWSTR, keyboard: bool) -> Result<Option<Device>, ()> {
     Ok(None)
 }
 
+fn read_interfaces(
+    mut size: impl FnMut(&mut u32) -> CONFIGRET,
+    mut read: impl FnMut(&mut [u16]) -> CONFIGRET,
+) -> Result<Vec<u16>, ()> {
+    // Plug and Play may publish more interfaces between the two CM calls.
+    // Bound the retries so a hot-plug storm cannot monopolize the worker.
+    for _ in 0..3 {
+        let mut count = 0;
+        if size(&mut count) != CR_SUCCESS {
+            return Err(());
+        }
+        let mut list = vec![0; count as usize];
+        match read(&mut list) {
+            CR_SUCCESS => return Ok(list),
+            CR_BUFFER_SMALL => continue,
+            _ => return Err(()),
+        }
+    }
+    Err(())
+}
+
+fn collect_interfaces(
+    found: &mut Snapshot,
+    list: &[u16],
+    mut resolve: impl FnMut(&[u16]) -> Result<Option<Device>, ()>,
+) -> Result<(), ()> {
+    for path in list.split_inclusive(|&v| v == 0).take_while(|s| s.len() > 1) {
+        if path.last() != Some(&0) {
+            return Err(());
+        }
+        // One interface may disappear mid-scan, or belong to a virtual
+        // device with no readable parent. Keep the other devices. The
+        // selected USB parent is checked independently of these paths.
+        if let Ok(Some(device)) = resolve(path) {
+            merge(found, device);
+        }
+    }
+    Ok(())
+}
+
 pub fn enumerate() -> Result<Snapshot, ()> {
     let mut found = Snapshot::new();
     unsafe {
@@ -98,26 +138,11 @@ pub fn enumerate() -> Result<Snapshot, ()> {
             (GUID_DEVINTERFACE_KEYBOARD, true),
             (GUID_DEVINTERFACE_MOUSE, false),
         ] {
-            let mut count = 0;
-            if CM_Get_Device_Interface_List_SizeW(&mut count, &class, PCWSTR::null(), present)
-                != CR_SUCCESS
-            {
-                return Err(());
-            }
-            let mut list = vec![0u16; count as usize];
-            if CM_Get_Device_Interface_ListW(&class, PCWSTR::null(), &mut list, present)
-                != CR_SUCCESS
-            {
-                return Err(());
-            }
-            for path in list.split_inclusive(|&v| v == 0).take_while(|s| s.len() > 1) {
-                if path.last() != Some(&0) {
-                    return Err(());
-                }
-                if let Some(device) = parent(PCWSTR(path.as_ptr()), keyboard)? {
-                    merge(&mut found, device);
-                }
-            }
+            let list = read_interfaces(
+                |count| CM_Get_Device_Interface_List_SizeW(count, &class, PCWSTR::null(), present),
+                |list| CM_Get_Device_Interface_ListW(&class, PCWSTR::null(), list, present),
+            )?;
+            collect_interfaces(&mut found, &list, |path| parent(PCWSTR(path.as_ptr()), keyboard))?;
         }
     }
     Ok(found)
@@ -487,4 +512,42 @@ pub fn spawn(hwnd: HWND, initial: Option<Device>) -> Worker {
         drop(callback);
     });
     Worker { tx, rx, low_power }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn interface_list_growth_retries_with_new_size_and_is_bounded() {
+        let mut sizes = [2, 5].into_iter();
+        let list = read_interfaces(
+            |n| { *n = sizes.next().unwrap(); CR_SUCCESS },
+            |buf| if buf.len() < 5 { CR_BUFFER_SMALL } else { CR_SUCCESS },
+        ).unwrap();
+        assert_eq!(list.len(), 5);
+        let mut calls = 0;
+        assert!(read_interfaces(
+            |n| { *n = 3; CR_SUCCESS },
+            |_| { calls += 1; CR_BUFFER_SMALL },
+        ).is_err());
+        assert_eq!(calls, 3);
+    }
+
+    #[test]
+    fn stale_interface_does_not_hide_other_keyboards() {
+        let mut found = Snapshot::new();
+        let paths: Vec<u16> = "a\0gone\0b\0\0".encode_utf16().collect();
+        collect_interfaces(&mut found, &paths, |path| {
+            assert_eq!(path.last(), Some(&0));
+            let id = decode(path);
+            if id == "gone" {
+                return Err(());
+            }
+            Ok(Some(Device { id, name: "Keyboard".into(), keyboard: true }))
+        }).unwrap();
+        assert_eq!(found.len(), 2);
+        assert!(found.contains_key("a") && found.contains_key("b"));
+        assert!(collect_interfaces(&mut found, &[65, 66], |_| panic!("unterminated")).is_err());
+    }
 }
