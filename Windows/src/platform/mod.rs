@@ -81,6 +81,11 @@ fn folder() -> PathBuf {
 fn instance() -> HINSTANCE {
     unsafe { GetModuleHandleW(None).unwrap().into() }
 }
+// LoadIconW returns a shared handle. Never pass it to DestroyIcon.
+fn app_icon() -> Result<HICON> {
+    unsafe { LoadIconW(Some(instance()), PCWSTR(1usize as *const u16)) }
+}
+
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
@@ -406,6 +411,9 @@ unsafe extern "system" fn controller(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     }
 }
 pub fn check() -> Result<()> {
+    // The distributed x64 MSVC binary must include a decodable icon.
+    #[cfg(all(target_arch = "x86_64", target_env = "msvc"))]
+    app_icon()?;
     diagnostic::check()
 }
 
@@ -425,6 +433,7 @@ pub fn run() -> Result<()> {
                 return Ok(());
             }
         }
+        let icon = app_icon().unwrap_or_default();
         for (name, proc) in [
             (
                 ctl,
@@ -435,6 +444,7 @@ pub fn run() -> Result<()> {
         ] {
             let class = WNDCLASSW {
                 hInstance: instance(),
+                hIcon: icon,
                 lpfnWndProc: proc,
                 lpszClassName: name,
                 ..Default::default()

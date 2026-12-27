@@ -13,7 +13,7 @@
 
 | 平台 | 下载 | 第一次使用 |
 |---|---|---|
-| **Windows 11 x64** · 0.1.1 预览版 | [**下载便携 ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256) | 解压后运行 `KeyBeacon.exe`，在系统托盘选择键盘。[Windows 使用说明](Windows/README.md) |
+| **Windows 11 x64** · 0.1.2 预览版 | [**下载便携 ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip.sha256) | 解压后运行 `KeyBeacon.exe`，在系统托盘选择键盘。[Windows 使用说明](Windows/README.md) |
 | **macOS 14+** · Apple Silicon 与 Intel | [**下载 DMG 或 ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/latest) | 将 `KeyBeacon.app` 拖入「应用程序」，从菜单栏打开。|
 
 两端可以独立运行。想在两台电脑上都看到提示，请分别运行对应版本，无需联网配对。切换器需要让电脑能检测到 USB 设备的断开和接入。

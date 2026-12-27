@@ -333,7 +333,7 @@ impl App {
             self.config.layer(3) || self.state.error);
         data.hIcon = match &icon {
             Ok(h) => *h,
-            Err(_) => match LoadIconW(None, IDI_APPLICATION) {
+            Err(_) => match app_icon().or_else(|_| LoadIconW(None, IDI_APPLICATION)) {
                 Ok(shared) => shared,
                 Err(_) => return,
             },

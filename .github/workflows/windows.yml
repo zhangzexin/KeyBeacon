@@ -80,6 +80,10 @@ jobs:
 
           Download **KeyBeacon-Windows-x64.zip**, extract it and run **KeyBeacon.exe**. Right-click the keyboard in the system tray, choose **识别切换器**, switch away and back within 15 seconds, then select the keyboard marked ★. Fullscreen apps pause the overlays by default. For windowed games choose **游戏与性能 → 仅托盘**.
 
+          **应用图标**已嵌入 `KeyBeacon.exe`，桌面快捷方式现在显示绿色信标和键盘。托盘图标仍会随键盘状态变化。原目录升级后若图标未更新，请刷新桌面。
+
+          **App icon** · The executable and its shortcuts show a green beacon above a keyboard. The tray icon still shows keyboard status. Refresh the desktop if a shortcut still displays the previous icon after an update.
+
           **登录自启**默认关闭。右键托盘键盘图标，勾选「开机自动启动」，下次登录当前用户时生效。原目录升级会保留设置，移动或删除程序前请先关闭自启。
 
           **Launch at sign-in** is off by default. Right-click the tray icon and check **开机自动启动** to enable it for your account. Updating in place keeps this setting. Turn it off before moving or removing the app.

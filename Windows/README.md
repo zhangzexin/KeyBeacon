@@ -1,12 +1,14 @@
-# KeyBeacon for Windows · 0.1.1 预览版
+# KeyBeacon for Windows · 0.1.2 预览版
 
-[English](README_EN.md) | **简体中文** · [下载 Windows x64 便携 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256 校验值](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256)
+[English](README_EN.md) | **简体中文** · [下载 Windows x64 便携 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip) · [SHA-256 校验值](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip.sha256)
 
 Windows 11 x64，普通用户运行，无需另一台电脑在线。仅查询 USB 键盘、鼠标接口及设备树，不读取键盘内容，不安装驱动，不改系统显卡偏好。左键点击托盘键盘图标打开控制面板，右键打开完整设置菜单。
 
 界面为简体中文。预览版未签名，建议从本项目 GitHub Releases 下载 ZIP 和单独的校验文件。在下载目录用 PowerShell 运行 `Get-FileHash .\KeyBeacon-Windows-x64.zip -Algorithm SHA256`，与校验文件的第一项核对。如不一致，请丢弃该文件。
 
 解压后即可运行，不需要安装 Rust、.NET 或第三方运行时。更新前先从托盘退出，再替换便携包里的文件。卸载前先关闭「开机自动启动」，再退出并删除解压目录和自行创建的快捷方式。如不再需要设置，可单独清理对应配置文件和诊断记录。
+
+`KeyBeacon.exe` 和指向它的快捷方式使用带绿色信标的键盘图标。托盘图标会随键盘状态变化。原目录升级后若桌面仍显示旧图标，先按 F5 刷新。若快捷方式指定了其他图标，可在「属性 → 更改图标」中选中当前的 `KeyBeacon.exe`。
 
 ## 使用
 
@@ -57,7 +59,9 @@ cargo build --release --locked
 .\target\release\keybeacon.exe --preview
 ```
 
-若要制作便携包，用 PowerShell 7 运行 `pwsh -File .\package.ps1`。脚本执行测试、以静态 MSVC 运行时构建、打包和解压自检，在 `target\package` 生成 ZIP 与 SHA-256 校验文件。`--check` 不打开界面、不检测 USB，仅检查程序加载和两段着色器编译。退出码 0 表示通过。
+若要制作便携包，用 PowerShell 7 运行 `pwsh -File .\package.ps1`。脚本执行测试、以静态 MSVC 运行时构建、打包和解压自检，在 `target\package` 生成 ZIP 与 SHA-256 校验文件。`--check` 不打开界面、不检测 USB，检查程序加载、内嵌图标解码和两段着色器编译。退出码 0 表示通过。
+
+Windows x64 MSVC 构建会将 16 到 256 像素的十种尺寸图标嵌入 `KeyBeacon.exe`，快捷方式无需额外图标文件。图标源文件为 `assets/KeyBeacon.svg`。维护者修改图形后，可在有 Node.js 和 sharp 的环境运行 `node assets/export-icon.mjs` 重新生成 ICO。正常构建直接使用仓库里的 ICO。
 
 [Windows Actions](https://github.com/zhangzexin/KeyBeacon/actions/workflows/windows.yml) 会在 Windows 相关的主分支推送和拉取请求中运行。手动触发只生成构建产物。推送与 `Cargo.toml` 版本一致的 `windows-v<版本号>` 标签会生成独立 Windows 预发布，保留 macOS 正式版入口。便携包内含项目 LICENSE、NOTICE 以及 `third-party` 目录中的第三方许可文件。
 

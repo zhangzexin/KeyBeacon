@@ -13,7 +13,7 @@
 
 | Platform | Download | First launch |
 |---|---|---|
-| **Windows 11 x64** · 0.1.1 preview | [**Portable ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256) | Extract and run `KeyBeacon.exe`, then select a keyboard in the system tray. [Windows guide](Windows/README_EN.md) |
+| **Windows 11 x64** · 0.1.2 preview | [**Portable ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip.sha256) | Extract and run `KeyBeacon.exe`, then select a keyboard in the system tray. [Windows guide](Windows/README_EN.md) |
 | **macOS 14+** · Apple Silicon and Intel | [**DMG or ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/latest) | Drag `KeyBeacon.app` into Applications and open it from the menu bar. |
 
 Each app runs independently. To see an indicator on both computers, run the matching app on each one. No network pairing is required. Your switch must disconnect and reconnect a USB device when changing hosts.

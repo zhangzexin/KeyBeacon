@@ -1,8 +1,10 @@
-# KeyBeacon for Windows · 0.1.1 preview
+# KeyBeacon for Windows · 0.1.2 preview
 
-**English** | [简体中文](README.md) · [Download the Windows x64 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256)
+**English** | [简体中文](README.md) · [Download the Windows x64 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.2/KeyBeacon-Windows-x64.zip.sha256)
 
 KeyBeacon shows when a physical USB or KVM switch routes your keyboard to this computer. It runs on Windows 11 x64 as a regular user. No driver, Rust installation, network connection or Mac companion is required to use the app. The interface is currently in Simplified Chinese.
+
+The executable and its shortcuts show a green beacon above a keyboard. The tray icon changes with keyboard status. If a desktop shortcut still shows the previous icon after an update, refresh the desktop with F5. If the shortcut uses a custom icon, select the current `KeyBeacon.exe` under **Properties → Change Icon**.
 
 ## Start here
 
@@ -57,9 +59,11 @@ cargo build --release --locked
 .\target\release\keybeacon.exe --preview
 ```
 
-Run `pwsh -File .\package.ps1` with PowerShell 7 to build the portable ZIP and checksum in `target\package`. The script runs tests, builds with the static MSVC runtime and runs the extracted binary with `--check`. This compiles both shaders without displaying UI or monitoring USB. Exit code 0 indicates success.
+Run `pwsh -File .\package.ps1` with PowerShell 7 to build the portable ZIP and checksum in `target\package`. The script runs tests, builds with the static MSVC runtime and runs the extracted binary with `--check`. This checks the embedded app icon and compiles both shaders without displaying UI or monitoring USB. Exit code 0 indicates success.
 
 Run interactive diagnostics only on an idle desktop. **--diagnose** opens sample overlays, writes `diagnostic.txt`, `sample.bmp` and `panel.bmp` to the settings directory, and exits. The sample images use generated content. **--diagnose --benchmark** simulates fullscreen detection and resume. **--diagnose --glass** checks compositor blur. **--trial** enables local switch counters and timing files for that session. Review diagnostic output before sharing it.
+
+The x64 MSVC build embeds ten icon sizes from 16 to 256 pixels in `KeyBeacon.exe`. Shortcuts need no separate icon file. After changing `assets/KeyBeacon.svg`, maintainers can run `node assets/export-icon.mjs` with Node.js and sharp to regenerate the ICO. Regular builds use the checked-in ICO directly.
 
 [Windows Actions](https://github.com/zhangzexin/KeyBeacon/actions/workflows/windows.yml) tests relevant pull requests and pushes to main. Manual runs produce artifacts only. A pushed `windows-v<version>` tag matching `Cargo.toml` publishes a separate Windows prerelease. The macOS stable release stays independent.
 

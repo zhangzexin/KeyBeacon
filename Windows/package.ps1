@@ -54,7 +54,7 @@ try {
         $check.Kill()
         throw 'Packaged executable timed out'
     }
-    if ($check.ExitCode -ne 0) { throw "Packaged shader check failed ($($check.ExitCode))" }
+    if ($check.ExitCode -ne 0) { throw "Packaged icon or shader check failed ($($check.ExitCode))" }
     Move-Item -LiteralPath (Join-Path $temp $zipName) -Destination $zip -Force
     $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
     # A CRLF terminator becomes part of the filename in macOS shasum -c.
