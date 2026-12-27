@@ -96,7 +96,10 @@ fi
 
 chmod +x "$MACOS_DIR/${APP_NAME}"
 if [[ "$BUILD_UNIVERSAL" == "1" ]]; then
-    lipo "$MACOS_DIR/${APP_NAME}" -verify_arch arm64 x86_64
+    # Some Command Line Tools versions accept only one arch per invocation.
+    for arch in arm64 x86_64; do
+        lipo "$MACOS_DIR/${APP_NAME}" -verify_arch "$arch"
+    done
 fi
 
 echo "==> Generating AppIcon.icns..."
