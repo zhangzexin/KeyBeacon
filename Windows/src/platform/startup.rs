@@ -1,7 +1,7 @@
 //! Opt-in, per-user Windows Startup shortcut. The shortcut itself is the
 //! setting: never recreate it on launch, and never touch OS approval policy.
 use std::{
-    ffi::OsString,
+    ffi::{OsStr, OsString},
     fs,
     os::windows::ffi::{OsStrExt, OsStringExt},
     path::{Path, PathBuf},
@@ -9,7 +9,7 @@ use std::{
 use windows::{
     core::{w, Interface, PCWSTR},
     Win32::{
-        Storage::FileSystem::{MoveFileExW, MOVEFILE_COPY_ALLOWED},
+        Storage::FileSystem::{GetLongPathNameW, MoveFileExW, MOVEFILE_COPY_ALLOWED},
         System::Com::{
             CoCreateGuid, CoCreateInstance, CoTaskMemFree, IPersistFile, CLSCTX_INPROC_SERVER,
             STGM_READ,
@@ -48,6 +48,19 @@ fn shell_link() -> Result<IShellLinkW> {
     Ok(unsafe { CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)? })
 }
 
+fn matches_exe(target: &OsStr, exe: &Path) -> bool {
+    if target.eq_ignore_ascii_case(exe.as_os_str()) {
+        return true;
+    }
+    // Shell links expand DOS aliases (e.g. RUNNER~1 in a temp path).
+    // Expand only our own executable. Never follow a foreign shortcut target.
+    let mut buf = vec![0u16; 32768];
+    let len = unsafe { GetLongPathNameW(PCWSTR(wide(exe).as_ptr()), Some(&mut buf)) as usize };
+    len > 0
+        && len < buf.len()
+        && target.eq_ignore_ascii_case(&OsString::from_wide(&buf[..len]))
+}
+
 fn inspect(link: &Path, exe: &Path) -> Result<Status> {
     match fs::symlink_metadata(link) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Status::Off),
@@ -56,7 +69,7 @@ fn inspect(link: &Path, exe: &Path) -> Result<Status> {
         Ok(_) => {}
     }
     let (target, args) = read_link(link)?;
-    let same = target.eq_ignore_ascii_case(exe.as_os_str());
+    let same = matches_exe(&target, exe);
     // Also recognize a plain shortcut that the user already made.
     Ok(if same && (args.is_empty() || args == "--startup") {
         Status::On
@@ -98,7 +111,7 @@ fn save_link(link: &Path, exe: &Path) -> Result<()> {
 
 fn publish(temp: &Path, link: &Path, exe: &Path) -> Result<()> {
     let (target, args) = read_link(temp)?;
-    if !target.eq_ignore_ascii_case(exe.as_os_str()) || args != "--startup" {
+    if !matches_exe(&target, exe) || args != "--startup" {
         return Err("Startup shortcut verification failed".into());
     }
     fs::create_dir_all(link.parent().ok_or("Missing Startup directory")?)?;
@@ -185,6 +198,27 @@ mod tests {
                 apply(link, exe, false).unwrap();
                 assert_eq!(inspect(link, exe).unwrap(), Status::Off);
             }
+        });
+    }
+
+    #[test]
+    fn accepts_short_paths_expanded_by_the_shell() {
+        use windows::Win32::Storage::FileSystem::GetShortPathNameW;
+
+        sandbox(|link, exe| {
+            let mut buf = vec![0u16; 32768];
+            let len = unsafe {
+                GetShortPathNameW(PCWSTR(wide(exe).as_ptr()), Some(&mut buf)) as usize
+            };
+            // Not all filesystems issue DOS aliases.
+            if len == 0 || len >= buf.len() {
+                return;
+            }
+            let alias = PathBuf::from(OsString::from_wide(&buf[..len]));
+            apply(link, &alias, true).unwrap();
+            assert_eq!(inspect(link, &alias).unwrap(), Status::On);
+            assert_eq!(inspect(link, exe).unwrap(), Status::On);
+            apply(link, exe, false).unwrap();
         });
     }
 
