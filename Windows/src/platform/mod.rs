@@ -4,6 +4,7 @@ mod gpu;
 mod glass;
 mod scene;
 mod shader;
+mod startup;
 mod tray;
 mod usb;
 mod window;
@@ -414,9 +415,13 @@ pub fn run() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
         let ctl = w!("KeyBeaconPrototypeControl");
         let check = std::env::args().any(|a| a == "--diagnose");
+        let startup = std::env::args_os().any(|a| a == "--startup");
         if !check {
             if let Ok(h) = FindWindowW(ctl, None) {
-                let _ = PostMessageW(Some(h), WM_PREVIEW, WPARAM(0), LPARAM(0));
+                if !startup {
+                    let _ = PostMessageW(Some(h), WM_PREVIEW, WPARAM(0), LPARAM(0));
+                }
+                CoUninitialize();
                 return Ok(());
             }
         }

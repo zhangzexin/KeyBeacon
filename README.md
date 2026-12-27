@@ -13,7 +13,7 @@
 
 | Platform | Download | First launch |
 |---|---|---|
-| **Windows 11 x64** · 0.1.0 preview | [**Portable ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip.sha256) | Extract and run `KeyBeacon.exe`, then select a keyboard in the system tray. [Windows guide](Windows/README_EN.md) |
+| **Windows 11 x64** · 0.1.1 preview | [**Portable ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256) | Extract and run `KeyBeacon.exe`, then select a keyboard in the system tray. [Windows guide](Windows/README_EN.md) |
 | **macOS 14+** · Apple Silicon and Intel | [**DMG or ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/latest) | Drag `KeyBeacon.app` into Applications and open it from the menu bar. |
 
 Each app runs independently. To see an indicator on both computers, run the matching app on each one. No network pairing is required. Your switch must disconnect and reconnect a USB device when changing hosts.
@@ -23,6 +23,7 @@ Each app runs independently. To see an indicator on both computers, run the matc
 1. Extract the ZIP above. The preview is unsigned and has a separate SHA-256 checksum. You do not need Rust, extra drivers or the Mac app.
 2. With the keyboard connected to Windows, right-click the tray keyboard icon. Look in the hidden icons area if necessary. Choose **识别切换器** (detect switch), switch away and back within 15 seconds, then reopen the menu and select the keyboard marked ★. You can also select a connected keyboard directly.
 3. Left-click for the panel and choose a pill, edge glow, HUD or a custom combination. Right-click for all settings. Fullscreen windows pause effects on every monitor by default. For windowed games use **游戏与性能 → 仅托盘** (tray only).
+4. To start KeyBeacon when you sign in, right-click the tray icon and check **开机自动启动**. This is off by default and applies only to your Windows account.
 
 The Windows preview has a Simplified Chinese interface and tracks one physical USB device. It prefers a low-power GPU, supports integrated graphics and can draw borders in software. The demo and screenshots below show the macOS app.
 

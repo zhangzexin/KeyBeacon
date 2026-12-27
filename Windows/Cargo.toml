@@ -1,6 +1,6 @@
 [package]
 name = "keybeacon"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 publish = false
 license-file = "../LICENSE"
@@ -14,7 +14,7 @@ windows-numerics = "0.2"
 windows = { version = "0.61.3", features = [
   "System", "UI_Composition_Desktop", "UI_ViewManagement", "Win32_System_WinRT_Composition",
   "Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Properties", "Win32_Devices_HumanInterfaceDevice", "Win32_Devices_Usb",
-  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm",
+  "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm",
   "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common",
   "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D_Fxc", "Win32_Graphics_Direct3D11",
   "Win32_Graphics_DirectComposition", "Win32_Graphics_DirectWrite",

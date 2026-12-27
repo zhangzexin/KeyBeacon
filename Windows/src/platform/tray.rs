@@ -18,6 +18,7 @@ pub enum Action {
     Game(GameMode),
     Layer(usize),
     Sound,
+    Startup(bool),
     Software,
     Glass,
     Quit,
@@ -213,6 +214,14 @@ impl App {
         }
         m.line();
         m.item(root, "切入时播放系统提示音", Action::Sound, c.sound);
+        match startup::status() {
+            Ok(startup::Status::On) => m.item(root, "开机自动启动", Action::Startup(false), true),
+            Ok(startup::Status::Off) => m.item(root, "开机自动启动", Action::Startup(true), false),
+            Ok(startup::Status::Conflict) => {
+                m.item(root, "开机自动启动 · 同名启动项冲突", Action::None, false);
+            }
+            Err(_) => m.item(root, "开机自动启动 · 无法读取", Action::None, false),
+        }
         m.item(root, "软件绘制边框", Action::Software, c.software);
         m.item(root, "系统毛玻璃", Action::Glass, c.acrylic);
         m.item(root, "退出 KeyBeacon", Action::Quit, false);
@@ -269,6 +278,12 @@ impl App {
                 self.scene.stop();
                 if self.state.tracker.online() && !self.state.error {
                     self.scene.show(self.device_name(), false, false);
+                }
+                return;
+            }
+            Action::Startup(enabled) => {
+                if startup::set(enabled).is_err() {
+                    alert("无法更新开机自动启动。请检查当前用户的启动文件夹权限及同名快捷方式。");
                 }
                 return;
             }

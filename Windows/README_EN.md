@@ -1,6 +1,6 @@
-# KeyBeacon for Windows · 0.1.0 preview
+# KeyBeacon for Windows · 0.1.1 preview
 
-**English** | [简体中文](README.md) · [Download the Windows x64 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip.sha256)
+**English** | [简体中文](README.md) · [Download the Windows x64 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256)
 
 KeyBeacon shows when a physical USB or KVM switch routes your keyboard to this computer. It runs on Windows 11 x64 as a regular user. No driver, Rust installation, network connection or Mac companion is required to use the app. The interface is currently in Simplified Chinese.
 
@@ -37,7 +37,15 @@ The switch must remove and restore a USB device on each host. An emulated KVM th
 
 The app monitors physical USB presence, including the parent of a composite device. It can light up before the keyboard driver is ready and may remain active if only a child interface goes offline. It never captures keystrokes. Settings in `%LOCALAPPDATA%\KeyBeacon\prototype.json` include the selected Windows device instance ID. Keep this file private.
 
-To update, quit from the tray and replace the extracted files. To remove the app, quit and delete the extracted folder and any shortcut you created. Delete the settings and any diagnostic files separately if you do not want to keep them. This build does not register a startup task.
+To update, quit from the tray and replace the extracted files. Before removing the app, turn off launch at sign-in, then quit and delete the extracted folder and any shortcut you created. Delete the settings and any diagnostic files separately if you do not want to keep them.
+
+## Launch at sign-in
+
+Right-click the tray icon or select **设置** in the panel, then check **开机自动启动**. It is off by default. The app starts in the tray the next time you sign in to this Windows account. No administrator access is needed. Unchecking the option leaves the current session running.
+
+The check mark indicates a matching `KeyBeacon.lnk` in your Startup folder. Updating in place keeps the shortcut. Before moving the app, turn the option off and re-enable it from the new location. If the name is already in use, press Win + R and enter `shell:startup` to inspect the target. KeyBeacon leaves unrelated shortcuts alone.
+
+If the option is checked but the app does not start at sign-in, check **Settings → Apps → Startup** in Windows. KeyBeacon respects system restrictions.
 
 ## Build and verify
 

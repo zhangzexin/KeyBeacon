@@ -13,7 +13,7 @@
 
 | 平台 | 下载 | 第一次使用 |
 |---|---|---|
-| **Windows 11 x64** · 0.1.0 预览版 | [**下载便携 ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip.sha256) | 解压后运行 `KeyBeacon.exe`，在系统托盘选择键盘。[Windows 使用说明](Windows/README.md) |
+| **Windows 11 x64** · 0.1.1 预览版 | [**下载便携 ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256) | 解压后运行 `KeyBeacon.exe`，在系统托盘选择键盘。[Windows 使用说明](Windows/README.md) |
 | **macOS 14+** · Apple Silicon 与 Intel | [**下载 DMG 或 ZIP**](https://github.com/zhangzexin/KeyBeacon/releases/latest) | 将 `KeyBeacon.app` 拖入「应用程序」，从菜单栏打开。|
 
 两端可以独立运行。想在两台电脑上都看到提示，请分别运行对应版本，无需联网配对。切换器需要让电脑能检测到 USB 设备的断开和接入。
@@ -23,6 +23,7 @@
 1. 下载并解压上方 ZIP。预览版未签名，发布文件附有 SHA-256 校验值。无需安装 Rust、额外驱动或 Mac 客户端。
 2. 键盘连着 Windows 时，右键托盘键盘图标，选择「识别切换器」。15 秒内切走再切回，重新打开菜单，点击带 ★ 的键盘确认。也可直接点选在线键盘。找不到图标时请展开隐藏图标区。
 3. 左键打开控制面板，选择顶部胶囊、贴边流光、居中 HUD 或自由组合。右键打开完整设置。默认在前台窗口覆盖整屏时暂停所有显示器的特效。窗口化游戏可用「游戏与性能 → 仅托盘」。
+4. 如需登录后自动运行，右键托盘键盘图标，勾选「开机自动启动」。默认关闭，仅对当前 Windows 用户生效。
 
 Windows 版优先使用低功耗图形适配器，支持核显和软件边框。控制面板为简体中文。当前仅能固定一台物理 USB 设备。下方演示与功能截图来自 macOS 版。
 

@@ -1,12 +1,12 @@
-# KeyBeacon for Windows · 0.1.0 预览版
+# KeyBeacon for Windows · 0.1.1 预览版
 
-[English](README_EN.md) | **简体中文** · [下载 Windows x64 便携 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip) · [SHA-256 校验值](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.0/KeyBeacon-Windows-x64.zip.sha256)
+[English](README_EN.md) | **简体中文** · [下载 Windows x64 便携 ZIP](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip) · [SHA-256 校验值](https://github.com/zhangzexin/KeyBeacon/releases/download/windows-v0.1.1/KeyBeacon-Windows-x64.zip.sha256)
 
 Windows 11 x64，普通用户运行，无需另一台电脑在线。仅查询 USB 键盘、鼠标接口及设备树，不读取键盘内容，不安装驱动，不改系统显卡偏好。左键点击托盘键盘图标打开控制面板，右键打开完整设置菜单。
 
 界面为简体中文。预览版未签名，建议从本项目 GitHub Releases 下载 ZIP 和单独的校验文件。在下载目录用 PowerShell 运行 `Get-FileHash .\KeyBeacon-Windows-x64.zip -Algorithm SHA256`，与校验文件的第一项核对。如不一致，请丢弃该文件。
 
-解压后即可运行，不需要安装 Rust、.NET 或第三方运行时。更新前先从托盘退出，再替换便携包里的文件。卸载时退出后删除解压目录和自行创建的快捷方式。如不再需要设置，可单独清理对应配置文件和诊断记录。
+解压后即可运行，不需要安装 Rust、.NET 或第三方运行时。更新前先从托盘退出，再替换便携包里的文件。卸载前先关闭「开机自动启动」，再退出并删除解压目录和自行创建的快捷方式。如不再需要设置，可单独清理对应配置文件和诊断记录。
 
 ## 使用
 
@@ -14,7 +14,15 @@ Windows 11 x64，普通用户运行，无需另一台电脑在线。仅查询 US
 2. 键盘已接到这台机器时，右键点托盘图标，选「识别切换器」，或者在面板里点「识别设备」。15 秒内切走再切回，重新打开菜单，点带星号的键盘确认。也可以直接点在线设备固定。只有明确选择的设备会驱动指示器。面板优先显示已固定和带 ★ 的候选设备，最多列出两个。右键菜单可以查看全部设备或取消固定。
 3. 选择「顶部胶囊」「贴边流光」「居中 HUD」或「自由组合」。主题里选「极光 Aurora」可查看旋转流光。样式调整会触发一次 3 秒预览。标注「预览」的画面不代表真实连接。
 4. 「显示器」可选主屏、全部、跟随鼠标或指定单屏。HUD 切入时出现约 1.8 秒，确认切走后立即撤下提示，手动预览结束时保留淡出。托盘图标在待机时显示浅色轮廓，在切入时高亮，开启图标高亮后还有主题色圆点。托盘菜单内可切换深色底和系统毛玻璃，或强制软件边框。
-5. 「退出 KeyBeacon」会停止监测并销毁浮层。无开机自启。设置只保存在本机 `%LOCALAPPDATA%\KeyBeacon\prototype.json`，包括固定设备的 Windows 实例标识。请勿公开此文件。
+5. 「退出 KeyBeacon」会停止监测并销毁浮层。如已启用自启，下次登录时仍会启动。设备、外观和游戏设置保存在本机 `%LOCALAPPDATA%\KeyBeacon\prototype.json`，包括固定设备的 Windows 实例标识。请勿公开此文件。
+
+### 开机自动启动
+
+右键托盘键盘图标，或在控制面板点「设置」，勾选「开机自动启动」。默认关闭。开启后，当前用户下次登录 Windows 时会在托盘启动 KeyBeacon，无需管理员权限。取消勾选即可关闭，不影响当前运行。
+
+勾选表示当前用户的启动文件夹中有指向本程序的 `KeyBeacon.lnk`。原目录覆盖升级会保留开关。要移动程序，请先关闭自启，移到新目录后再开启。如遇同名冲突，可按 Win + R 输入 `shell:startup` 检查快捷方式的目标。KeyBeacon 会保留指向其他程序的同名文件。
+
+若已勾选但登录后没有启动，请在 Windows「设置 → 应用 → 启动」中查看 KeyBeacon 是否被禁用。程序不会改写系统的禁用设置。
 
 ### 控制面板
 
