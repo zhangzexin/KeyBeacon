@@ -7,7 +7,7 @@ APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
 CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0.1}"
 BUILD_UNIVERSAL="${BUILD_UNIVERSAL:-0}"
 
 echo "==> Preparing ${APP_BUNDLE}..."
@@ -95,9 +95,12 @@ else
 fi
 
 chmod +x "$MACOS_DIR/${APP_NAME}"
+if [[ "$BUILD_UNIVERSAL" == "1" ]]; then
+    lipo "$MACOS_DIR/${APP_NAME}" -verify_arch arm64 x86_64
+fi
 
 echo "==> Generating AppIcon.icns..."
-swift "$ROOT_DIR/scripts/generate-icon.swift" "$RESOURCES_DIR/AppIcon.icns"
+iconutil --convert icns --output "$RESOURCES_DIR/AppIcon.icns" "$ROOT_DIR/Brand/KeyBeacon.iconset"
 
 cat > "$CONTENTS_DIR/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -128,7 +131,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<EOF
     <key>CFBundleShortVersionString</key>
     <string>${VERSION}</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>${VERSION}</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>

@@ -63,7 +63,7 @@ Run `pwsh -File .\package.ps1` with PowerShell 7 to build the portable ZIP and c
 
 Run interactive diagnostics only on an idle desktop. **--diagnose** opens sample overlays, writes `diagnostic.txt`, `sample.bmp` and `panel.bmp` to the settings directory, and exits. The sample images use generated content. **--diagnose --benchmark** simulates fullscreen detection and resume. **--diagnose --glass** checks compositor blur. **--trial** enables local switch counters and timing files for that session. Review diagnostic output before sharing it.
 
-The x64 MSVC build embeds ten icon sizes from 16 to 256 pixels in `KeyBeacon.exe`. Shortcuts need no separate icon file. After changing `assets/KeyBeacon.svg`, maintainers can run `node assets/export-icon.mjs` with Node.js and sharp to regenerate the ICO. Regular builds use the checked-in ICO directly.
+The x64 MSVC build embeds ten icon sizes from 16 to 256 pixels in `KeyBeacon.exe`. Shortcuts need no separate icon file. After editing the [shared SVG](../Brand/KeyBeacon.svg), maintainers can run `node scripts/export-icons.mjs` at the repository root with Node.js and sharp to regenerate both platforms’ icons. Regular builds use the checked-in ICO directly.
 
 [Windows Actions](https://github.com/zhangzexin/KeyBeacon/actions/workflows/windows.yml) tests relevant pull requests and pushes to main. Manual runs produce artifacts only. A pushed `windows-v<version>` tag matching `Cargo.toml` publishes a separate Windows prerelease. The macOS stable release stays independent.
 

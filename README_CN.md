@@ -1,4 +1,4 @@
-# KeyBeacon
+# <img src="Brand/KeyBeacon.svg" width="40" height="40" alt=""> KeyBeacon
 
 [English](README.md) | **简体中文**
 
@@ -125,18 +125,22 @@ Windows 的 Rust 构建命令和打包流程见 [Windows 使用说明](Windows/R
 git clone https://github.com/zhangzexin/KeyBeacon.git
 cd KeyBeacon
 
-# 运行单元测试（15 项 Swift Testing 校验）
+# 运行单元测试（16 项 Swift Testing 校验）
 ./scripts/run-tests.sh
 
 # 编译 dist/KeyBeacon.app
 ./scripts/build-app.sh
 
-# 打包 dist/KeyBeacon-1.0.0.dmg
+# 打包 dist/KeyBeacon-1.0.1.dmg
 ./scripts/package-dmg.sh
 
 # 启动应用
 open dist/KeyBeacon.app
 ```
+
+### 共用应用图标
+
+Mac 和 Windows 共用[同一份 SVG 原稿](Brand/KeyBeacon.svg)。维护者修改图形后，在已有 Node.js 和 sharp 的环境中运行 `node scripts/export-icons.mjs`，同步提交生成的 `Brand/KeyBeacon.iconset` 和 `Windows/assets/KeyBeacon.ico`。常规构建直接使用仓库里的图标，无需安装 Node.js。
 
 ---
 

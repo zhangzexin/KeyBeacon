@@ -3,9 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="KeyBeacon"
-VERSION="${VERSION:-1.0.0}"
 APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
-DMG_PATH="$ROOT_DIR/dist/${APP_NAME}-${VERSION}.dmg"
 STAGING_DIR="$(mktemp -d)"
 
 trap 'rm -rf "$STAGING_DIR"' EXIT
@@ -13,6 +11,14 @@ trap 'rm -rf "$STAGING_DIR"' EXIT
 if [[ ! -d "$APP_BUNDLE" ]]; then
     "$ROOT_DIR/scripts/build-app.sh"
 fi
+
+BUNDLE_VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$APP_BUNDLE/Contents/Info.plist")"
+if [[ -n "${VERSION:-}" && "$VERSION" != "$BUNDLE_VERSION" ]]; then
+    echo "Requested version $VERSION differs from built app $BUNDLE_VERSION" >&2
+    exit 1
+fi
+VERSION="$BUNDLE_VERSION"
+DMG_PATH="$ROOT_DIR/dist/${APP_NAME}-${VERSION}.dmg"
 
 echo "==> Packaging DMG..."
 cp -R "$APP_BUNDLE" "$STAGING_DIR/"

@@ -16,3 +16,6 @@ dist/
 *.xcworkspace
 *.xcodeproj
 DerivedData/
+
+# Original multi-resolution artwork for the macOS icon compiler
+!Brand/KeyBeacon.iconset/

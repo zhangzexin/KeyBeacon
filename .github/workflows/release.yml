@@ -7,9 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version without leading v (e.g. 1.0.0)'
+        description: 'Release version without leading v (e.g. 1.0.1)'
         required: true
-        default: '1.0.0'
 
 permissions:
   contents: write
@@ -28,14 +27,17 @@ jobs:
 
       - name: Resolve version
         id: version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            TAG="v${{ github.event.inputs.version }}"
-            VER="${{ github.event.inputs.version }}"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            VER="$REQUESTED_VERSION"
+            TAG="v$VER"
           else
             TAG="${GITHUB_REF_NAME}"
             VER="${TAG#v}"
           fi
+          [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
 
@@ -74,6 +76,12 @@ jobs:
           ## KeyBeacon ${TAG}
 
           Native macOS visual keyboard focus indicator for hardware USB & KVM switches (UGREEN, Baseus, Anker, monitor KVMs). **Universal Binary (Apple Silicon + Intel)**, macOS 14.0+.
+
+          ### App icon · 应用图标
+
+          macOS and Windows now share the green beacon and keyboard icon. The About tab shows the app icon and the installed version. The menu bar still indicates which computer has the keyboard.
+
+          Mac 和 Windows 现在共用绿色信标与键盘图标。「关于」页显示应用图标和实际安装版本。菜单栏图标继续指示键盘的切换状态。
 
           ### Downloads
           - \`KeyBeacon-${VERSION}.dmg\` — Drag **KeyBeacon.app** into **Applications**

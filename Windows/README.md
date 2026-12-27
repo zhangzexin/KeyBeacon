@@ -61,7 +61,7 @@ cargo build --release --locked
 
 若要制作便携包，用 PowerShell 7 运行 `pwsh -File .\package.ps1`。脚本执行测试、以静态 MSVC 运行时构建、打包和解压自检，在 `target\package` 生成 ZIP 与 SHA-256 校验文件。`--check` 不打开界面、不检测 USB，检查程序加载、内嵌图标解码和两段着色器编译。退出码 0 表示通过。
 
-Windows x64 MSVC 构建会将 16 到 256 像素的十种尺寸图标嵌入 `KeyBeacon.exe`，快捷方式无需额外图标文件。图标源文件为 `assets/KeyBeacon.svg`。维护者修改图形后，可在有 Node.js 和 sharp 的环境运行 `node assets/export-icon.mjs` 重新生成 ICO。正常构建直接使用仓库里的 ICO。
+Windows x64 MSVC 构建会将 16 到 256 像素的十种尺寸图标嵌入 `KeyBeacon.exe`，快捷方式无需额外图标文件。图标与 Mac 版共用[同一份 SVG 原稿](../Brand/KeyBeacon.svg)。维护者修改图形后，可在有 Node.js 和 sharp 的环境从仓库根目录运行 `node scripts/export-icons.mjs` 同步生成两端的图标。正常构建直接使用仓库里的 ICO。
 
 [Windows Actions](https://github.com/zhangzexin/KeyBeacon/actions/workflows/windows.yml) 会在 Windows 相关的主分支推送和拉取请求中运行。手动触发只生成构建产物。推送与 `Cargo.toml` 版本一致的 `windows-v<版本号>` 标签会生成独立 Windows 预发布，保留 macOS 正式版入口。便携包内含项目 LICENSE、NOTICE 以及 `third-party` 目录中的第三方许可文件。
 

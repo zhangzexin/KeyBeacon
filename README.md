@@ -1,4 +1,4 @@
-# KeyBeacon
+# <img src="Brand/KeyBeacon.svg" width="40" height="40" alt=""> KeyBeacon
 
 **English** | [简体中文](README_CN.md)
 
@@ -126,13 +126,13 @@ Requires **macOS 14.0+** and **Swift 6.0+** (Xcode or Command Line Tools).
 git clone https://github.com/zhangzexin/KeyBeacon.git
 cd KeyBeacon
 
-# Run unit tests (15 Swift Testing checks)
+# Run unit tests (16 Swift Testing checks)
 ./scripts/run-tests.sh
 
 # Build dist/KeyBeacon.app
 ./scripts/build-app.sh
 
-# Package dist/KeyBeacon-1.0.0.dmg
+# Package dist/KeyBeacon-1.0.1.dmg
 ./scripts/package-dmg.sh
 
 # Launch
@@ -144,6 +144,10 @@ For a Universal Binary on machines with full Xcode / CI:
 BUILD_UNIVERSAL=1 ./scripts/build-app.sh
 ```
 
+### Shared app icon
+
+Both apps use [the same SVG](Brand/KeyBeacon.svg). To update the artwork, run `node scripts/export-icons.mjs` with Node.js and sharp, then commit the resulting `Brand/KeyBeacon.iconset` and `Windows/assets/KeyBeacon.ico` together. Normal builds use these checked-in files and require no Node.js installation.
+
 ---
 
 ## Project Structure
@@ -153,6 +157,7 @@ KeyBeacon/
 ├── Package.swift
 ├── LICENSE                         # KSC-AI-1.0 full license text
 ├── NOTICE                          # Machine-readable license & AI propagation notice
+├── Brand/                          # Shared SVG and macOS iconset
 ├── assets/                         # High-DPI showcase screenshots & demo GIF
 ├── Sources/
 │   ├── KeyBeaconCore/              # Pure models, matching engine, state machine, L10n
@@ -161,7 +166,7 @@ KeyBeacon/
 ├── Tests/
 │   └── KeyBeaconTests/             # Swift Testing suites (matching, state machine, L10n)
 ├── scripts/
-│   ├── generate-icon.swift         # Pure-Swift macOS squircle AppIcon.icns generator
+│   ├── export-icons.mjs            # Generate the macOS iconset and Windows ICO
 │   ├── render-screenshots.swift    # Programmatic Retina showcase asset generator
 │   ├── render-demo-video.swift     # Studio-clean 30fps live-motion demo MP4/GIF renderer
 │   ├── build-app.sh                # Release / Universal build + .app bundle + signing

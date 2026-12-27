@@ -529,30 +529,20 @@ struct SettingsView: View {
     }
 
     // MARK: - About Tab
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
+    }
+
     private var aboutTab: some View {
         VStack(spacing: 16) {
             Spacer()
 
-            ZStack {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(red: 0.08, green: 0.11, blue: 0.14), Color(red: 0.04, green: 0.06, blue: 0.08)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 88, height: 88)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(palette.linearGradient, lineWidth: 2)
-                    )
-                    .shadow(color: palette.primary.opacity(0.35), radius: 18, y: 6)
-
-                Image(systemName: "keyboard.fill")
-                    .font(.system(size: 36, weight: .semibold))
-                    .foregroundStyle(palette.linearGradient)
-            }
+            Image(nsImage: NSApplication.shared.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 104, height: 104)
+                .accessibilityHidden(true)
 
             VStack(spacing: 5) {
                 Text("KeyBeacon")
@@ -565,7 +555,7 @@ struct SettingsView: View {
             }
 
             HStack(spacing: 10) {
-                Text("\(l10n.versionPrefix) 1.0.0")
+                Text("\(l10n.versionPrefix) \(appVersion)")
                     .font(.system(size: 11.5, design: .monospaced))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
